@@ -99,6 +99,43 @@
       -webkit-text-fill-color: #f5f3ff !important;
       color: #f5f3ff !important;
     }
+    .has-card-bg {
+      background-size: cover !important;
+      background-position: center !important;
+      border-color: rgba(255, 255, 255, 0.65) !important;
+    }
+    .has-card-bg .fav-row {
+      background: rgba(255, 255, 255, 0.58) !important;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      border-color: rgba(255, 255, 255, 0.65) !important;
+    }
+    .has-card-bg .info-glass {
+      background: rgba(255, 255, 255, 0.55) !important;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      border-color: rgba(255, 255, 255, 0.65) !important;
+    }
+    body[data-bg-mode="midnight"] .has-card-bg #featuredName,
+    body[data-bg-mode="midnight"] .has-card-bg #featuredLocation,
+    body[data-bg-mode="midnight"] .has-card-bg #featuredSocial,
+    body[data-bg-mode="midnight"] .has-card-bg .fav-row span,
+    body[data-bg-mode="midnight"] .has-card-bg h3 {
+      color: #1e1b4b !important;
+    }
+    body[data-bg-mode="midnight"] .has-card-bg #featuredBio {
+      color: #334155 !important;
+    }
+    body[data-bg-mode="midnight"] .has-card-bg #featuredRole,
+    body[data-bg-mode="midnight"] .has-card-bg .fav-row a,
+    body[data-bg-mode="midnight"] .has-card-bg #featuredSocial a {
+      color: #6d28d9 !important;
+    }
+    body[data-bg-mode="midnight"] .has-card-bg h3 span:nth-child(2) {
+      background: linear-gradient(90deg, #4338ca, #7e22ce, #c026d3) !important;
+      -webkit-background-clip: text !important;
+      -webkit-text-fill-color: transparent !important;
+    }
     .pastel-btn {
       background: linear-gradient(135deg, #8b5cf6 0%, #c084fc 48%, #d946ef 100%);
       box-shadow: 0 8px 20px -6px rgba(168, 85, 247, 0.55);
@@ -438,6 +475,26 @@
           </div>
           <div id="bgPreviewWrap" class="hidden rounded-xl overflow-hidden border border-purple-200 h-20">
             <img id="bgPreviewImg" src="" alt="ตัวอย่างพื้นหลัง" class="w-full h-full object-cover" />
+          </div>
+
+          <div class="pt-3 border-t border-purple-200/70 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-xs font-extrabold text-indigo-950">🖼️ รูปพื้นหลังในการ์ด</div>
+              <button id="removeCardBgBtn" type="button" class="text-[11px] font-bold text-rose-600 hover:underline">
+                เอารูปในการ์ดออก
+              </button>
+            </div>
+            <div class="flex items-center justify-center">
+              <label for="cardBgFileInput"
+                class="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white hover:bg-purple-100 border border-purple-200 text-purple-800 text-xs font-bold transition-colors">
+                <i data-lucide="image" class="w-3.5 h-3.5"></i>
+                อัปโหลดรูปใส่ในการ์ด
+              </label>
+              <input id="cardBgFileInput" type="file" accept="image/*" class="hidden" />
+            </div>
+            <div id="cardBgPreviewWrap" class="hidden rounded-xl overflow-hidden border border-purple-200 h-20">
+              <img id="cardBgPreviewImg" src="" alt="ตัวอย่างพื้นหลังในการ์ด" class="w-full h-full object-cover" />
+            </div>
           </div>
         </div>
 
@@ -902,6 +959,7 @@
     let pendingAvatar = undefined; // undefined = unchanged, null = remove, string = new dataURL
     let pendingBgTheme = 'default';
     let pendingBgImage = undefined; // undefined = unchanged, null = remove, string = new dataURL
+    let pendingCardBgImage = undefined; // undefined = unchanged, null = remove, string = new dataURL
     let toastTimer = null;
 
     function escapeHtml(str) {
@@ -1022,7 +1080,37 @@
       wrap.classList.remove('hidden');
     }
 
+    function applyCardBackground(u) {
+      const ids = ['profileCardSection', 'favoritesSection'];
+      const img = u && u.cardBgImage;
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (img) {
+          el.classList.add('has-card-bg');
+          el.style.backgroundImage = `linear-gradient(rgba(255, 255, 255, 0.48), rgba(255, 255, 255, 0.48)), url("${img}")`;
+        } else {
+          el.classList.remove('has-card-bg');
+          el.style.backgroundImage = '';
+        }
+      });
+    }
+
+    function updateCardBgPreview(img) {
+      const wrap = document.getElementById('cardBgPreviewWrap');
+      const imgEl = document.getElementById('cardBgPreviewImg');
+      if (!wrap || !imgEl) return;
+      if (img) {
+        imgEl.src = img;
+        wrap.classList.remove('hidden');
+      } else {
+        imgEl.src = '';
+        wrap.classList.add('hidden');
+      }
+    }
+
     function applyProfileBackground(u) {
+      applyCardBackground(u);
       if (u && u.bgImage) {
         document.body.dataset.bgMode = 'image';
         document.body.style.backgroundImage = `linear-gradient(rgba(15, 23, 42, 0.14), rgba(15, 23, 42, 0.14)), url("${u.bgImage}")`;
@@ -1288,6 +1376,10 @@
       updateBgPreview(u.bgImage || null);
       const bgInputEl = document.getElementById('bgFileInput');
       if (bgInputEl) bgInputEl.value = '';
+      pendingCardBgImage = undefined;
+      updateCardBgPreview(u.cardBgImage || null);
+      const cardBgInputEl = document.getElementById('cardBgFileInput');
+      if (cardBgInputEl) cardBgInputEl.value = '';
       updateModalAvatarPreview(u.avatar, u.nickname);
       document.getElementById('avatarFileInput').value = '';
       document.getElementById('editRole').value = u.role || '';
@@ -1751,6 +1843,28 @@
         renderBgThemePicker();
       });
 
+      document.getElementById('cardBgFileInput').addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        if (!file.type.startsWith('image/')) {
+          showToast('กรุณาเลือกไฟล์รูปภาพเท่านั้นนะครับ', true);
+          return;
+        }
+        try {
+          const dataUrl = await compressImage(file, 720);
+          pendingCardBgImage = dataUrl;
+          updateCardBgPreview(dataUrl);
+          showToast('เลือกรูปพื้นหลังในการ์ดแล้ว กด "บันทึกโปรไฟล์" เพื่อยืนยันนะครับ');
+        } catch (err) {
+          showToast('ไม่สามารถโหลดรูปพื้นหลังในการ์ดได้ ลองเลือกรูปอื่นนะครับ', true);
+        }
+      });
+
+      document.getElementById('removeCardBgBtn').addEventListener('click', () => {
+        pendingCardBgImage = null;
+        updateCardBgPreview(null);
+      });
+
       document.getElementById('removeAvatarBtn').addEventListener('click', () => {
         pendingAvatar = null;
         updateModalAvatarPreview(null, currentUser);
@@ -1787,6 +1901,9 @@
         u.bgTheme = pendingBgTheme || 'default';
         if (pendingBgImage !== undefined) {
           u.bgImage = pendingBgImage;
+        }
+        if (pendingCardBgImage !== undefined) {
+          u.cardBgImage = pendingCardBgImage;
         }
 
         if (!u.favorites) u.favorites = {};
