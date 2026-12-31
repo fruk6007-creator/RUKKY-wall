@@ -99,38 +99,26 @@
       -webkit-text-fill-color: #f5f3ff !important;
       color: #f5f3ff !important;
     }
-    @keyframes bgGradientFlow {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
+    #bgVideoLayer {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      object-fit: cover;
+      z-index: -2;
+      pointer-events: none;
     }
-    @keyframes bgZoomPan {
-      0% { background-size: 105% auto; background-position: 50% 45%; }
-      50% { background-size: 116% auto; background-position: 50% 55%; }
-      100% { background-size: 105% auto; background-position: 50% 45%; }
-    }
-    @keyframes cardZoomPan {
-      0% { background-size: 108% auto; background-position: 50% 45%; }
-      50% { background-size: 120% auto; background-position: 50% 55%; }
-      100% { background-size: 108% auto; background-position: 50% 45%; }
-    }
-    body.bg-motion-on {
-      background-size: 180% 180% !important;
-      animation: bgGradientFlow 14s ease infinite;
-    }
-    body.bg-motion-on[data-bg-mode="image"] {
-      animation: bgZoomPan 18s ease-in-out infinite;
+    #bgVideoScrim {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.16);
+      z-index: -1;
+      pointer-events: none;
     }
     .has-card-bg {
       background-size: cover !important;
       background-position: center !important;
       border-color: rgba(255, 255, 255, 0.65) !important;
-    }
-    .has-card-bg.card-motion-on {
-      animation: cardZoomPan 16s ease-in-out infinite;
-    }
-    @media (prefers-reduced-motion: reduce) {
-      body.bg-motion-on, .has-card-bg.card-motion-on { animation: none !important; }
     }
     .has-card-bg .fav-row {
       background: rgba(255, 255, 255, 0.58) !important;
@@ -193,6 +181,8 @@
   </style>
 </head>
 <body class="font-sans text-slate-800 antialiased selection:bg-purple-500 selection:text-white">
+  <video id="bgVideoLayer" class="hidden" autoplay loop muted playsinline webkit-playsinline preload="auto"></video>
+  <div id="bgVideoScrim" class="hidden"></div>
 
   <div class="max-w-lg mx-auto px-4 py-8 sm:py-12 space-y-6">
 
@@ -493,21 +483,38 @@
             </button>
           </div>
           <div id="bgThemeGrid" class="grid grid-cols-3 gap-2"></div>
-          <div class="flex items-center justify-center gap-2 pt-1">
+          <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
             <label for="bgFileInput"
-              class="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white hover:bg-purple-100 border border-purple-200 text-purple-800 text-xs font-bold transition-colors">
+              class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-purple-100 border border-purple-200 text-purple-800 text-xs font-bold transition-colors">
               <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>
-              อัปโหลดรูป / GIF พื้นหลัง
+              อัปโหลดรูปพื้นหลัง
             </label>
-            <input id="bgFileInput" type="file" accept="image/*,.gif" class="hidden" />
+            <input id="bgFileInput" type="file" accept="image/*" class="hidden" />
+
+            <label for="bgVideoFileInput"
+              class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-purple-100 border border-purple-200 text-purple-800 text-xs font-bold transition-colors">
+              <i data-lucide="video" class="w-3.5 h-3.5"></i>
+              อัปโหลดคลิปพื้นหลัง
+            </label>
+            <input id="bgVideoFileInput" type="file" accept="video/mp4,video/webm,video/quicktime" class="hidden" />
           </div>
+
+          <div class="space-y-1">
+            <label for="editBgVideoUrl" class="block text-[11px] font-bold text-indigo-950">หรือวางลิงก์คลิปโดยตรง (.mp4 / .webm)</label>
+            <input id="editBgVideoUrl" type="url" placeholder=""
+              class="w-full px-3.5 py-2 rounded-xl border border-purple-200 bg-white text-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-purple-400/40" />
+          </div>
+
           <div id="bgPreviewWrap" class="hidden rounded-xl overflow-hidden border border-purple-200 h-20">
             <img id="bgPreviewImg" src="" alt="ตัวอย่างพื้นหลัง" class="w-full h-full object-cover" />
+          </div>
+          <div id="bgVideoPreviewWrap" class="hidden rounded-xl overflow-hidden border border-purple-200 h-24 bg-slate-900">
+            <video id="bgVideoPreviewEl" class="w-full h-full object-cover" autoplay loop muted playsinline></video>
           </div>
 
           <div class="pt-3 border-t border-purple-200/70 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
-              <div class="text-xs font-extrabold text-indigo-950">🖼️ รูปพื้นหลังในการ์ด</div>
+              <div class="text-xs font-extrabold text-indigo-950">🖼️ รูปพื้นหลังในการ์ด (ภาพนิ่ง)</div>
               <button id="removeCardBgBtn" type="button" class="text-[11px] font-bold text-rose-600 hover:underline">
                 เอารูปในการ์ดออก
               </button>
@@ -516,24 +523,13 @@
               <label for="cardBgFileInput"
                 class="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white hover:bg-purple-100 border border-purple-200 text-purple-800 text-xs font-bold transition-colors">
                 <i data-lucide="image" class="w-3.5 h-3.5"></i>
-                อัปโหลดรูป / GIF ใส่ในการ์ด
+                อัปโหลดรูปนิ่งใส่ในการ์ด
               </label>
-              <input id="cardBgFileInput" type="file" accept="image/*,.gif" class="hidden" />
+              <input id="cardBgFileInput" type="file" accept="image/*" class="hidden" />
             </div>
             <div id="cardBgPreviewWrap" class="hidden rounded-xl overflow-hidden border border-purple-200 h-20">
               <img id="cardBgPreviewImg" src="" alt="ตัวอย่างพื้นหลังในการ์ด" class="w-full h-full object-cover" />
             </div>
-          </div>
-
-          <div class="pt-3 border-t border-purple-200/70 flex items-center justify-between gap-2">
-            <div>
-              <div class="text-xs font-extrabold text-indigo-950">✨ เอฟเฟกต์เคลื่อนไหว</div>
-              <div class="text-[10px] text-slate-500">รองรับ GIF ดุ๊กดิ๊ก + สั่งขยับรูป/สีช้าๆ</div>
-            </div>
-            <label class="relative inline-flex items-center cursor-pointer shrink-0">
-              <input id="bgMotionToggle" type="checkbox" class="sr-only peer" />
-              <div class="w-10 h-5 bg-purple-200 rounded-full peer peer-checked:bg-purple-600 transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-transform peer-checked:after:translate-x-5"></div>
-            </label>
           </div>
         </div>
 
@@ -999,6 +995,7 @@
     let pendingBgTheme = 'default';
     let pendingBgImage = undefined; // undefined = unchanged, null = remove, string = new dataURL
     let pendingCardBgImage = undefined; // undefined = unchanged, null = remove, string = new dataURL
+    let pendingBgVideo = undefined; // undefined = unchanged, null = remove, string = dataURL
     let toastTimer = null;
 
     function escapeHtml(str) {
@@ -1136,19 +1133,33 @@
       });
     }
 
+    function updateBgVideoPreview(src) {
+      const wrap = document.getElementById('bgVideoPreviewWrap');
+      const vid = document.getElementById('bgVideoPreviewEl');
+      if (!wrap || !vid) return;
+      if (src) {
+        if (vid.getAttribute('src') !== src) vid.setAttribute('src', src);
+        wrap.classList.remove('hidden');
+        vid.play().catch(() => {});
+      } else {
+        vid.pause();
+        vid.removeAttribute('src');
+        vid.load();
+        wrap.classList.add('hidden');
+      }
+    }
+
     function applyCardBackground(u) {
       const ids = ['profileCardSection', 'favoritesSection'];
       const img = u && u.cardBgImage;
       ids.forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
-        const motionOn = Boolean(u && u.bgMotion);
         if (img) {
           el.classList.add('has-card-bg');
-          el.classList.toggle('card-motion-on', motionOn);
           el.style.backgroundImage = `linear-gradient(rgba(255, 255, 255, 0.48), rgba(255, 255, 255, 0.48)), url("${img}")`;
         } else {
-          el.classList.remove('has-card-bg', 'card-motion-on');
+          el.classList.remove('has-card-bg');
           el.style.backgroundImage = '';
         }
       });
@@ -1169,7 +1180,32 @@
 
     function applyProfileBackground(u) {
       applyCardBackground(u);
-      document.body.classList.toggle('bg-motion-on', Boolean(u && u.bgMotion));
+      const vidEl = document.getElementById('bgVideoLayer');
+      const scrimEl = document.getElementById('bgVideoScrim');
+      const videoSrc = (u && (u.bgVideo || (u.bgVideoUrl && u.bgVideoUrl.trim()))) || '';
+
+      if (videoSrc && vidEl && scrimEl) {
+        if (vidEl.getAttribute('src') !== videoSrc) {
+          vidEl.setAttribute('src', videoSrc);
+          vidEl.load();
+        }
+        vidEl.classList.remove('hidden');
+        scrimEl.classList.remove('hidden');
+        vidEl.play().catch(() => {});
+        document.body.dataset.bgMode = 'image';
+        document.body.style.backgroundImage = 'none';
+        document.body.style.backgroundColor = '#0f172a';
+        return;
+      }
+
+      if (vidEl && scrimEl) {
+        vidEl.pause();
+        vidEl.removeAttribute('src');
+        vidEl.classList.add('hidden');
+        scrimEl.classList.add('hidden');
+      }
+      document.body.style.backgroundColor = '';
+
       if (u && u.bgImage) {
         document.body.dataset.bgMode = 'image';
         document.body.style.backgroundImage = `linear-gradient(rgba(15, 23, 42, 0.14), rgba(15, 23, 42, 0.14)), url("${u.bgImage}")`;
@@ -1439,8 +1475,12 @@
       updateCardBgPreview(u.cardBgImage || null);
       const cardBgInputEl = document.getElementById('cardBgFileInput');
       if (cardBgInputEl) cardBgInputEl.value = '';
-      const motionToggleEl = document.getElementById('bgMotionToggle');
-      if (motionToggleEl) motionToggleEl.checked = Boolean(u.bgMotion);
+      pendingBgVideo = undefined;
+      const vidInputEl = document.getElementById('bgVideoFileInput');
+      if (vidInputEl) vidInputEl.value = '';
+      const vidUrlEl = document.getElementById('editBgVideoUrl');
+      if (vidUrlEl) vidUrlEl.value = u.bgVideoUrl || '';
+      updateBgVideoPreview(u.bgVideo || u.bgVideoUrl || null);
       updateModalAvatarPreview(u.avatar, u.nickname);
       document.getElementById('avatarFileInput').value = '';
       document.getElementById('editRole').value = u.role || '';
@@ -1875,7 +1915,11 @@
         if (!btn) return;
         pendingBgTheme = btn.dataset.bgTheme;
         pendingBgImage = null;
+        pendingBgVideo = null;
+        const vidUrlEl = document.getElementById('editBgVideoUrl');
+        if (vidUrlEl) vidUrlEl.value = '';
         updateBgPreview(null);
+        updateBgVideoPreview(null);
         renderBgThemePicker();
       });
 
@@ -1887,20 +1931,69 @@
           return;
         }
         try {
-          const dataUrl = await readBgFile(file);
+          const dataUrl = await compressImage(file, 720);
           pendingBgImage = dataUrl;
+          pendingBgVideo = null;
+          const vidUrlEl = document.getElementById('editBgVideoUrl');
+          if (vidUrlEl) vidUrlEl.value = '';
+          updateBgVideoPreview(null);
           updateBgPreview(dataUrl);
           renderBgThemePicker();
-          showToast(file.type === 'image/gif' ? 'เลือก GIF พื้นหลังแล้ว กด "บันทึกโปรไฟล์" ได้เลยครับ' : 'เลือกรูปพื้นหลังแล้ว กด "บันทึกโปรไฟล์" เพื่อยืนยันนะครับ');
+          showToast('เลือกรูปพื้นหลังแล้ว กด "บันทึกโปรไฟล์" เพื่อยืนยันนะครับ');
         } catch (err) {
-          showToast(err && err.message === 'GIF_TOO_LARGE' ? 'ไฟล์ GIF ใหญ่เกิน 2 MB กรุณาย่อไฟล์ก่อนนะครับ' : 'ไม่สามารถโหลดรูปพื้นหลังได้ ลองเลือกรูปอื่นนะครับ', true);
+          showToast('ไม่สามารถโหลดรูปพื้นหลังได้ ลองเลือกรูปอื่นนะครับ', true);
+        }
+      });
+
+      document.getElementById('bgVideoFileInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        if (!file.type.startsWith('video/')) {
+          showToast('กรุณาเลือกไฟล์วิดีโอ (.mp4 / .webm) เท่านั้นนะครับ', true);
+          return;
+        }
+        if (file.size > 4 * 1024 * 1024) {
+          showToast('คลิปใหญ่เกิน 4 MB ลองตัดคลิปให้สั้นลง หรือวางลิงก์ .mp4 ด้านล่างแทนนะครับ', true);
+          e.target.value = '';
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          pendingBgVideo = reader.result;
+          pendingBgImage = null;
+          const vidUrlEl = document.getElementById('editBgVideoUrl');
+          if (vidUrlEl) vidUrlEl.value = '';
+          updateBgPreview(null);
+          updateBgVideoPreview(pendingBgVideo);
+          renderBgThemePicker();
+          showToast('เลือกคลิปพื้นหลังแล้ว กด "บันทึกโปรไฟล์" เพื่อยืนยันนะครับ');
+        };
+        reader.onerror = () => {
+          showToast('ไม่สามารถอ่านไฟล์คลิปได้ ลองเลือกไฟล์อื่นนะครับ', true);
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById('editBgVideoUrl').addEventListener('input', (e) => {
+        const val = (e.target.value || '').trim();
+        if (val) {
+          pendingBgVideo = null;
+          pendingBgImage = null;
+          updateBgPreview(null);
+          updateBgVideoPreview(val);
+        } else {
+          updateBgVideoPreview(null);
         }
       });
 
       document.getElementById('removeBgBtn').addEventListener('click', () => {
         pendingBgTheme = 'default';
         pendingBgImage = null;
+        pendingBgVideo = null;
+        const vidUrlEl = document.getElementById('editBgVideoUrl');
+        if (vidUrlEl) vidUrlEl.value = '';
         updateBgPreview(null);
+        updateBgVideoPreview(null);
         renderBgThemePicker();
       });
 
@@ -1912,12 +2005,12 @@
           return;
         }
         try {
-          const dataUrl = await readBgFile(file);
+          const dataUrl = await compressImage(file, 720);
           pendingCardBgImage = dataUrl;
           updateCardBgPreview(dataUrl);
-          showToast(file.type === 'image/gif' ? 'เลือก GIF ใส่ในการ์ดแล้ว กด "บันทึกโปรไฟล์" ได้เลยครับ' : 'เลือกรูปพื้นหลังในการ์ดแล้ว กด "บันทึกโปรไฟล์" เพื่อยืนยันนะครับ');
+          showToast('เลือกรูปนิ่งใส่ในการ์ดแล้ว กด "บันทึกโปรไฟล์" เพื่อยืนยันนะครับ');
         } catch (err) {
-          showToast(err && err.message === 'GIF_TOO_LARGE' ? 'ไฟล์ GIF ใหญ่เกิน 2 MB กรุณาย่อไฟล์ก่อนนะครับ' : 'ไม่สามารถโหลดรูปพื้นหลังในการ์ดได้ ลองเลือกรูปอื่นนะครับ', true);
+          showToast('ไม่สามารถโหลดรูปพื้นหลังในการ์ดได้ ลองเลือกรูปอื่นนะครับ', true);
         }
       });
 
@@ -1966,8 +2059,12 @@
         if (pendingCardBgImage !== undefined) {
           u.cardBgImage = pendingCardBgImage;
         }
-        const motionToggleEl = document.getElementById('bgMotionToggle');
-        u.bgMotion = Boolean(motionToggleEl && motionToggleEl.checked);
+        u.bgMotion = false;
+        const vidUrlEl = document.getElementById('editBgVideoUrl');
+        u.bgVideoUrl = vidUrlEl ? vidUrlEl.value.trim() : '';
+        if (pendingBgVideo !== undefined) {
+          u.bgVideo = pendingBgVideo;
+        }
 
         if (!u.favorites) u.favorites = {};
         FAV_FIELDS.forEach(f => {
