@@ -190,6 +190,14 @@
         </div>
       </div>
 
+      <div id="profileMusicWrap" class="hidden pt-1 text-left">
+        <div class="text-[11px] font-bold text-purple-600 flex items-center gap-1.5 mb-1.5 px-1">
+          <i data-lucide="music" class="w-3.5 h-3.5"></i>
+          <span>เพลงประจำโปรไฟล์</span>
+        </div>
+        <div id="profileMusicPlayer" class="rounded-2xl overflow-hidden border border-purple-100 bg-purple-50/50 shadow-sm"></div>
+      </div>
+
       <div id="ownerEditPrompt" class="hidden pt-1">
         <button id="inlineEditBtn" type="button"
           class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-purple-100 hover:bg-purple-200 text-purple-800 text-xs font-bold transition-colors">
@@ -374,6 +382,11 @@
               <input id="editSocial" type="text" placeholder=""
                 class="w-full px-3.5 py-2.5 rounded-xl border border-purple-200 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400/40" />
             </div>
+          </div>
+          <div>
+            <label for="editMusicLink" class="block text-xs font-bold text-indigo-950 mb-1">🎵 ลิงก์เพลงประจำโปรไฟล์ (Spotify หรือ YouTube)</label>
+            <input id="editMusicLink" type="url" placeholder=""
+              class="w-full px-3.5 py-2.5 rounded-xl border border-purple-200 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400/40" />
           </div>
         </div>
 
@@ -862,6 +875,41 @@
       }
     }
 
+    function renderMusicPlayer(rawUrl) {
+      const wrap = document.getElementById('profileMusicWrap');
+      const box = document.getElementById('profileMusicPlayer');
+      if (!wrap || !box) return;
+      const url = (rawUrl || '').trim();
+      if (!url) {
+        box.innerHTML = '';
+        wrap.classList.add('hidden');
+        return;
+      }
+
+      // Spotify track / album / playlist / episode
+      const spMatch = url.match(/open\.spotify\.com\/(?:intl-[a-z]+\/)?(track|album|playlist|episode)\/([a-zA-Z0-9]+)/i);
+      if (spMatch) {
+        const embedUrl = `https://open.spotify.com/embed/${spMatch[1].toLowerCase()}/${spMatch[2]}?utm_source=generator`;
+        box.innerHTML = `<iframe src="${embedUrl}" width="100%" height="${spMatch[1].toLowerCase() === 'track' ? '80' : '152'}" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" class="block w-full"></iframe>`;
+        wrap.classList.remove('hidden');
+        return;
+      }
+
+      // YouTube / YouTube Music / youtu.be / Shorts
+      const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/)|music\.youtube\.com\/watch\?.*v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/i);
+      if (ytMatch) {
+        const embedUrl = `https://www.youtube.com/embed/${ytMatch[1]}`;
+        box.innerHTML = `<div class="relative w-full aspect-video"><iframe src="${embedUrl}" title="เพลงประจำโปรไฟล์" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy" class="absolute inset-0 w-full h-full"></iframe></div>`;
+        wrap.classList.remove('hidden');
+        return;
+      }
+
+      // Any other URL: render a clean clickable link button
+      const href = /^https?:\/\//i.test(url) ? url : `https://${url}`;
+      box.innerHTML = `<div class="p-3 text-center"><a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-bold text-purple-700 hover:text-fuchsia-600 underline break-all">🎵 เปิดฟังเพลงประจำโปรไฟล์</a></div>`;
+      wrap.classList.remove('hidden');
+    }
+
     function loadData() {
       try {
         const savedUsers = localStorage.getItem('fw_users_v2') || localStorage.getItem('fw_users_v1');
@@ -998,6 +1046,7 @@
       document.getElementById('featuredBio').innerHTML = u.bio ? linkifyHtml(u.bio) : 'ยังไม่ได้เพิ่มคำแนะนำตัว';
       document.getElementById('featuredLocation').textContent = (u.location && u.location.trim()) ? u.location : '—';
       document.getElementById('featuredSocial').innerHTML = (u.social && u.social.trim()) ? linkifyHtml(u.social.trim()) : '—';
+      renderMusicPlayer(u.musicLink || '');
 
       const favs = u.favorites || {};
       document.getElementById('favoritesList').innerHTML = FAV_FIELDS.map(f => {
@@ -1080,6 +1129,8 @@
       document.getElementById('editBio').value = u.bio || '';
       document.getElementById('editLocation').value = u.location || '';
       document.getElementById('editSocial').value = u.social || '';
+      const musicEl = document.getElementById('editMusicLink');
+      if (musicEl) musicEl.value = u.musicLink || '';
       const newPwdEl = document.getElementById('editNewPassword');
       if (newPwdEl) newPwdEl.value = '';
 
@@ -1514,6 +1565,8 @@
         u.bio = document.getElementById('editBio').value.trim();
         u.location = document.getElementById('editLocation').value.trim();
         u.social = document.getElementById('editSocial').value.trim();
+        const musicEl = document.getElementById('editMusicLink');
+        u.musicLink = musicEl ? musicEl.value.trim() : '';
 
         const newPwd = (document.getElementById('editNewPassword').value || '').trim();
         let pwdChanged = false;
