@@ -99,10 +99,38 @@
       -webkit-text-fill-color: #f5f3ff !important;
       color: #f5f3ff !important;
     }
+    @keyframes bgGradientFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes bgZoomPan {
+      0% { background-size: 105% auto; background-position: 50% 45%; }
+      50% { background-size: 116% auto; background-position: 50% 55%; }
+      100% { background-size: 105% auto; background-position: 50% 45%; }
+    }
+    @keyframes cardZoomPan {
+      0% { background-size: 108% auto; background-position: 50% 45%; }
+      50% { background-size: 120% auto; background-position: 50% 55%; }
+      100% { background-size: 108% auto; background-position: 50% 45%; }
+    }
+    body.bg-motion-on {
+      background-size: 180% 180% !important;
+      animation: bgGradientFlow 14s ease infinite;
+    }
+    body.bg-motion-on[data-bg-mode="image"] {
+      animation: bgZoomPan 18s ease-in-out infinite;
+    }
     .has-card-bg {
       background-size: cover !important;
       background-position: center !important;
       border-color: rgba(255, 255, 255, 0.65) !important;
+    }
+    .has-card-bg.card-motion-on {
+      animation: cardZoomPan 16s ease-in-out infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      body.bg-motion-on, .has-card-bg.card-motion-on { animation: none !important; }
     }
     .has-card-bg .fav-row {
       background: rgba(255, 255, 255, 0.58) !important;
@@ -447,7 +475,7 @@
               <i data-lucide="upload" class="w-4 h-4"></i>
               อัปโหลดรูปภาพ
             </label>
-            <input id="avatarFileInput" type="file" accept="image/*" class="hidden" />
+            <input id="avatarFileInput" type="file" accept="image/*,.gif" class="hidden" />
             <button id="removeAvatarBtn" type="button"
               class="px-4 py-2.5 rounded-2xl bg-white border border-rose-200 text-xs font-bold text-rose-600 hover:bg-rose-50 transition-colors">
               ลบรูป
@@ -469,9 +497,9 @@
             <label for="bgFileInput"
               class="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white hover:bg-purple-100 border border-purple-200 text-purple-800 text-xs font-bold transition-colors">
               <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>
-              อัปโหลดรูปพื้นหลังเอง
+              อัปโหลดรูป / GIF พื้นหลัง
             </label>
-            <input id="bgFileInput" type="file" accept="image/*" class="hidden" />
+            <input id="bgFileInput" type="file" accept="image/*,.gif" class="hidden" />
           </div>
           <div id="bgPreviewWrap" class="hidden rounded-xl overflow-hidden border border-purple-200 h-20">
             <img id="bgPreviewImg" src="" alt="ตัวอย่างพื้นหลัง" class="w-full h-full object-cover" />
@@ -488,13 +516,24 @@
               <label for="cardBgFileInput"
                 class="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white hover:bg-purple-100 border border-purple-200 text-purple-800 text-xs font-bold transition-colors">
                 <i data-lucide="image" class="w-3.5 h-3.5"></i>
-                อัปโหลดรูปใส่ในการ์ด
+                อัปโหลดรูป / GIF ใส่ในการ์ด
               </label>
-              <input id="cardBgFileInput" type="file" accept="image/*" class="hidden" />
+              <input id="cardBgFileInput" type="file" accept="image/*,.gif" class="hidden" />
             </div>
             <div id="cardBgPreviewWrap" class="hidden rounded-xl overflow-hidden border border-purple-200 h-20">
               <img id="cardBgPreviewImg" src="" alt="ตัวอย่างพื้นหลังในการ์ด" class="w-full h-full object-cover" />
             </div>
+          </div>
+
+          <div class="pt-3 border-t border-purple-200/70 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-extrabold text-indigo-950">✨ เอฟเฟกต์เคลื่อนไหว</div>
+              <div class="text-[10px] text-slate-500">รองรับ GIF ดุ๊กดิ๊ก + สั่งขยับรูป/สีช้าๆ</div>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer shrink-0">
+              <input id="bgMotionToggle" type="checkbox" class="sr-only peer" />
+              <div class="w-10 h-5 bg-purple-200 rounded-full peer peer-checked:bg-purple-600 transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-transform peer-checked:after:translate-x-5"></div>
+            </label>
           </div>
         </div>
 
@@ -1080,17 +1119,36 @@
       wrap.classList.remove('hidden');
     }
 
+    function readBgFile(file) {
+      return new Promise((resolve, reject) => {
+        if (file.type === 'image/gif' || /\.gif$/i.test(file.name || '')) {
+          if (file.size > 2 * 1024 * 1024) {
+            reject(new Error('GIF_TOO_LARGE'));
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => reject(new Error('READ_FAIL'));
+          reader.readAsDataURL(file);
+          return;
+        }
+        compressImage(file, 720).then(resolve).catch(reject);
+      });
+    }
+
     function applyCardBackground(u) {
       const ids = ['profileCardSection', 'favoritesSection'];
       const img = u && u.cardBgImage;
       ids.forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
+        const motionOn = Boolean(u && u.bgMotion);
         if (img) {
           el.classList.add('has-card-bg');
+          el.classList.toggle('card-motion-on', motionOn);
           el.style.backgroundImage = `linear-gradient(rgba(255, 255, 255, 0.48), rgba(255, 255, 255, 0.48)), url("${img}")`;
         } else {
-          el.classList.remove('has-card-bg');
+          el.classList.remove('has-card-bg', 'card-motion-on');
           el.style.backgroundImage = '';
         }
       });
@@ -1111,6 +1169,7 @@
 
     function applyProfileBackground(u) {
       applyCardBackground(u);
+      document.body.classList.toggle('bg-motion-on', Boolean(u && u.bgMotion));
       if (u && u.bgImage) {
         document.body.dataset.bgMode = 'image';
         document.body.style.backgroundImage = `linear-gradient(rgba(15, 23, 42, 0.14), rgba(15, 23, 42, 0.14)), url("${u.bgImage}")`;
@@ -1380,6 +1439,8 @@
       updateCardBgPreview(u.cardBgImage || null);
       const cardBgInputEl = document.getElementById('cardBgFileInput');
       if (cardBgInputEl) cardBgInputEl.value = '';
+      const motionToggleEl = document.getElementById('bgMotionToggle');
+      if (motionToggleEl) motionToggleEl.checked = Boolean(u.bgMotion);
       updateModalAvatarPreview(u.avatar, u.nickname);
       document.getElementById('avatarFileInput').value = '';
       document.getElementById('editRole').value = u.role || '';
@@ -1826,13 +1887,13 @@
           return;
         }
         try {
-          const dataUrl = await compressImage(file, 720);
+          const dataUrl = await readBgFile(file);
           pendingBgImage = dataUrl;
           updateBgPreview(dataUrl);
           renderBgThemePicker();
-          showToast('เลือกรูปพื้นหลังแล้ว กด "บันทึกโปรไฟล์" เพื่อยืนยันนะครับ');
+          showToast(file.type === 'image/gif' ? 'เลือก GIF พื้นหลังแล้ว กด "บันทึกโปรไฟล์" ได้เลยครับ' : 'เลือกรูปพื้นหลังแล้ว กด "บันทึกโปรไฟล์" เพื่อยืนยันนะครับ');
         } catch (err) {
-          showToast('ไม่สามารถโหลดรูปพื้นหลังได้ ลองเลือกรูปอื่นนะครับ', true);
+          showToast(err && err.message === 'GIF_TOO_LARGE' ? 'ไฟล์ GIF ใหญ่เกิน 2 MB กรุณาย่อไฟล์ก่อนนะครับ' : 'ไม่สามารถโหลดรูปพื้นหลังได้ ลองเลือกรูปอื่นนะครับ', true);
         }
       });
 
@@ -1851,12 +1912,12 @@
           return;
         }
         try {
-          const dataUrl = await compressImage(file, 720);
+          const dataUrl = await readBgFile(file);
           pendingCardBgImage = dataUrl;
           updateCardBgPreview(dataUrl);
-          showToast('เลือกรูปพื้นหลังในการ์ดแล้ว กด "บันทึกโปรไฟล์" เพื่อยืนยันนะครับ');
+          showToast(file.type === 'image/gif' ? 'เลือก GIF ใส่ในการ์ดแล้ว กด "บันทึกโปรไฟล์" ได้เลยครับ' : 'เลือกรูปพื้นหลังในการ์ดแล้ว กด "บันทึกโปรไฟล์" เพื่อยืนยันนะครับ');
         } catch (err) {
-          showToast('ไม่สามารถโหลดรูปพื้นหลังในการ์ดได้ ลองเลือกรูปอื่นนะครับ', true);
+          showToast(err && err.message === 'GIF_TOO_LARGE' ? 'ไฟล์ GIF ใหญ่เกิน 2 MB กรุณาย่อไฟล์ก่อนนะครับ' : 'ไม่สามารถโหลดรูปพื้นหลังในการ์ดได้ ลองเลือกรูปอื่นนะครับ', true);
         }
       });
 
@@ -1905,6 +1966,8 @@
         if (pendingCardBgImage !== undefined) {
           u.cardBgImage = pendingCardBgImage;
         }
+        const motionToggleEl = document.getElementById('bgMotionToggle');
+        u.bgMotion = Boolean(motionToggleEl && motionToggleEl.checked);
 
         if (!u.favorites) u.favorites = {};
         FAV_FIELDS.forEach(f => {
