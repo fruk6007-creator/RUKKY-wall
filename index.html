@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ผนังเพื่อน &amp; แนะนำตัว — ฟารุก</title>
+  <title>ผนังเพื่อน &amp; แนะนำตัว</title>
+  <meta property="og:title" content="ผนังเพื่อน &amp; แนะนำตัว" />
+  <meta property="og:description" content="เข้ามาสร้างโปรไฟล์ อัปโหลดรูป และแชร์สิ่งที่ชอบกันได้เลย" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script>
     tailwind.config = {
@@ -310,7 +312,7 @@
     </section>
 
     <footer class="text-center text-xs text-slate-400 pb-4">
-      ผนังเพื่อน &amp; เว็บแนะนำตัวของฟารุก
+      ผนังเพื่อน &amp; แนะนำตัว
     </footer>
   </div>
 
@@ -1350,7 +1352,7 @@
         const url = document.getElementById('shareLinkInput').value;
         if (navigator.share) {
           try {
-            await navigator.share({ title: 'ผนังเพื่อน & แนะนำตัว — ฟารุก', url });
+            await navigator.share({ title: 'ผนังเพื่อน & แนะนำตัว', url });
             return;
           } catch (err) {}
         }
