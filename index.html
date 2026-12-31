@@ -31,6 +31,10 @@
         radial-gradient(circle at 50% 90%, rgba(196, 181, 253, 0.32), transparent 50%),
         #fcfaff;
       min-height: 100vh;
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      transition: background 0.35s ease;
     }
     .pastel-card {
       background: rgba(255, 255, 255, 0.92);
@@ -356,6 +360,28 @@
             </button>
           </div>
           <p class="text-[11px] text-slate-500">กดปุ่มอัปโหลดรูปภาพตรงกลางเพื่อเลือกรูปจากเครื่อง</p>
+        </div>
+
+        <!-- Custom Background Picker -->
+        <div class="rounded-2xl bg-purple-50/60 border border-purple-100 p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-xs font-extrabold text-indigo-950">🎨 พื้นหลังโปรไฟล์ของฉัน</div>
+            <button id="removeBgBtn" type="button" class="text-[11px] font-bold text-rose-600 hover:underline">
+              รีเซ็ตพื้นหลัง
+            </button>
+          </div>
+          <div id="bgThemeGrid" class="grid grid-cols-3 gap-2"></div>
+          <div class="flex items-center justify-center gap-2 pt-1">
+            <label for="bgFileInput"
+              class="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white hover:bg-purple-100 border border-purple-200 text-purple-800 text-xs font-bold transition-colors">
+              <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>
+              อัปโหลดรูปพื้นหลังเอง
+            </label>
+            <input id="bgFileInput" type="file" accept="image/*" class="hidden" />
+          </div>
+          <div id="bgPreviewWrap" class="hidden rounded-xl overflow-hidden border border-purple-200 h-20">
+            <img id="bgPreviewImg" src="" alt="ตัวอย่างพื้นหลัง" class="w-full h-full object-cover" />
+          </div>
         </div>
 
         <!-- Basic Info -->
@@ -789,7 +815,36 @@
     let currentUser = null;
     let localSessionVersion = 0;
     let selectedNickname = 'ฟารุก';
+    const BG_THEMES = {
+      default: {
+        label: 'ม่วง-ชมพู',
+        css: 'radial-gradient(circle at 12% 10%, rgba(216, 180, 254, 0.42), transparent 45%), radial-gradient(circle at 88% 18%, rgba(249, 168, 212, 0.36), transparent 45%), radial-gradient(circle at 50% 90%, rgba(196, 181, 253, 0.32), transparent 50%), #fcfaff'
+      },
+      ocean: {
+        label: 'ฟ้า-มินต์',
+        css: 'radial-gradient(circle at 15% 12%, rgba(125, 211, 252, 0.45), transparent 48%), radial-gradient(circle at 85% 22%, rgba(110, 231, 183, 0.38), transparent 45%), radial-gradient(circle at 50% 88%, rgba(186, 230, 253, 0.4), transparent 50%), #f0f9ff'
+      },
+      peach: {
+        label: 'พีช-ส้ม',
+        css: 'radial-gradient(circle at 15% 10%, rgba(253, 186, 116, 0.42), transparent 45%), radial-gradient(circle at 85% 20%, rgba(253, 164, 175, 0.38), transparent 45%), radial-gradient(circle at 50% 90%, rgba(254, 240, 138, 0.35), transparent 50%), #fff7ed'
+      },
+      sakura: {
+        label: 'ซากุระ',
+        css: 'radial-gradient(circle at 15% 12%, rgba(244, 114, 182, 0.34), transparent 45%), radial-gradient(circle at 85% 25%, rgba(251, 207, 232, 0.5), transparent 48%), #fdf2f8'
+      },
+      midnight: {
+        label: 'มิดไนท์',
+        css: 'radial-gradient(circle at 15% 12%, rgba(99, 102, 241, 0.38), transparent 45%), radial-gradient(circle at 85% 20%, rgba(168, 85, 247, 0.32), transparent 45%), #0f172a'
+      },
+      minimal: {
+        label: 'ขาว-เทา',
+        css: 'linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%)'
+      }
+    };
+
     let pendingAvatar = undefined; // undefined = unchanged, null = remove, string = new dataURL
+    let pendingBgTheme = 'default';
+    let pendingBgImage = undefined; // undefined = unchanged, null = remove, string = new dataURL
     let toastTimer = null;
 
     function escapeHtml(str) {
@@ -908,6 +963,49 @@
       const href = /^https?:\/\//i.test(url) ? url : `https://${url}`;
       box.innerHTML = `<div class="p-3 text-center"><a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-bold text-purple-700 hover:text-fuchsia-600 underline break-all">🎵 เปิดฟังเพลงประจำโปรไฟล์</a></div>`;
       wrap.classList.remove('hidden');
+    }
+
+    function applyProfileBackground(u) {
+      if (u && u.bgImage) {
+        document.body.style.backgroundImage = `linear-gradient(rgba(252, 250, 255, 0.45), rgba(252, 250, 255, 0.45)), url("${u.bgImage}")`;
+        document.body.style.backgroundSize = 'cover';
+        document.body.style.backgroundPosition = 'center';
+        document.body.style.backgroundAttachment = 'fixed';
+        return;
+      }
+      const theme = BG_THEMES[(u && u.bgTheme) || 'default'] || BG_THEMES.default;
+      document.body.style.backgroundImage = theme.css;
+      document.body.style.backgroundSize = '';
+      document.body.style.backgroundPosition = '';
+      document.body.style.backgroundAttachment = '';
+    }
+
+    function renderBgThemePicker() {
+      const grid = document.getElementById('bgThemeGrid');
+      if (!grid) return;
+      grid.innerHTML = Object.entries(BG_THEMES).map(([key, t]) => {
+        const active = pendingBgTheme === key && !pendingBgImage;
+        return `
+          <button type="button" data-bg-theme="${key}"
+            class="bg-theme-btn rounded-xl p-1.5 border text-center transition-all ${active ? 'border-purple-600 ring-2 ring-purple-300 bg-white' : 'border-purple-100 bg-white hover:border-purple-300'}">
+            <div class="h-8 rounded-lg mb-1 border border-black/5" style="background: ${t.css};"></div>
+            <div class="text-[11px] font-bold text-indigo-950 truncate">${t.label}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function updateBgPreview(bgUrl) {
+      const wrap = document.getElementById('bgPreviewWrap');
+      const img = document.getElementById('bgPreviewImg');
+      if (!wrap || !img) return;
+      if (bgUrl) {
+        img.src = bgUrl;
+        wrap.classList.remove('hidden');
+      } else {
+        img.src = '';
+        wrap.classList.add('hidden');
+      }
     }
 
     function loadData() {
@@ -1047,6 +1145,7 @@
       document.getElementById('featuredLocation').textContent = (u.location && u.location.trim()) ? u.location : '—';
       document.getElementById('featuredSocial').innerHTML = (u.social && u.social.trim()) ? linkifyHtml(u.social.trim()) : '—';
       renderMusicPlayer(u.musicLink || '');
+      applyProfileBackground(u);
 
       const favs = u.favorites || {};
       document.getElementById('favoritesList').innerHTML = FAV_FIELDS.map(f => {
@@ -1123,6 +1222,12 @@
       if (!currentUser || currentUser === 'GUEST' || !users[currentUser]) return;
       const u = users[currentUser];
       pendingAvatar = undefined;
+      pendingBgTheme = u.bgTheme || 'default';
+      pendingBgImage = undefined;
+      renderBgThemePicker();
+      updateBgPreview(u.bgImage || null);
+      const bgInputEl = document.getElementById('bgFileInput');
+      if (bgInputEl) bgInputEl.value = '';
       updateModalAvatarPreview(u.avatar, u.nickname);
       document.getElementById('avatarFileInput').value = '';
       document.getElementById('editRole').value = u.role || '';
@@ -1552,6 +1657,40 @@
         }
       });
 
+      document.getElementById('bgThemeGrid').addEventListener('click', (e) => {
+        const btn = e.target.closest('.bg-theme-btn');
+        if (!btn) return;
+        pendingBgTheme = btn.dataset.bgTheme;
+        pendingBgImage = null;
+        updateBgPreview(null);
+        renderBgThemePicker();
+      });
+
+      document.getElementById('bgFileInput').addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        if (!file.type.startsWith('image/')) {
+          showToast('กรุณาเลือกไฟล์รูปภาพเท่านั้นนะครับ', true);
+          return;
+        }
+        try {
+          const dataUrl = await compressImage(file, 720);
+          pendingBgImage = dataUrl;
+          updateBgPreview(dataUrl);
+          renderBgThemePicker();
+          showToast('เลือกรูปพื้นหลังแล้ว กด "บันทึกโปรไฟล์" เพื่อยืนยันนะครับ');
+        } catch (err) {
+          showToast('ไม่สามารถโหลดรูปพื้นหลังได้ ลองเลือกรูปอื่นนะครับ', true);
+        }
+      });
+
+      document.getElementById('removeBgBtn').addEventListener('click', () => {
+        pendingBgTheme = 'default';
+        pendingBgImage = null;
+        updateBgPreview(null);
+        renderBgThemePicker();
+      });
+
       document.getElementById('removeAvatarBtn').addEventListener('click', () => {
         pendingAvatar = null;
         updateModalAvatarPreview(null, currentUser);
@@ -1584,6 +1723,10 @@
         if (pendingAvatar !== undefined) {
           u.avatar = pendingAvatar;
           u.customAvatar = true;
+        }
+        u.bgTheme = pendingBgTheme || 'default';
+        if (pendingBgImage !== undefined) {
+          u.bgImage = pendingBgImage;
         }
 
         if (!u.favorites) u.favorites = {};
