@@ -377,6 +377,13 @@
           </div>
         </div>
 
+        <!-- Change Password -->
+        <div class="space-y-2 pt-2 border-t border-purple-100">
+          <h4 class="text-xs font-extrabold text-rose-600 pt-1">🔐 เปลี่ยนรหัสผ่าน (เว้นว่างไว้ถ้าไม่ต้องการเปลี่ยน)</h4>
+          <input id="editNewPassword" type="password" autocomplete="new-password" placeholder="กรอกรหัสผ่านใหม่ (อย่างน้อย 4 ตัวอักษร)"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-purple-200 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400/40" />
+        </div>
+
         <!-- Favorites & Identity Inputs -->
         <div class="space-y-3 pt-1 border-t border-purple-100">
           <h4 class="text-xs font-extrabold text-purple-600 pt-2">✦ สิ่งที่ชอบและตัวตน ✦</h4>
@@ -409,6 +416,16 @@
         </button>
       </div>
       <div class="overflow-y-auto p-5 space-y-5">
+        <div class="rounded-2xl bg-indigo-50/70 border border-indigo-200 p-3.5 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold text-indigo-950">ความปลอดภัยบัญชีฟารุก</div>
+            <div class="text-[11px] text-slate-600">สั่งให้เครื่องอื่นที่ล็อกอินบัญชีคุณเด้งออกทันที</div>
+          </div>
+          <button id="kickOtherDevicesBtn" type="button"
+            class="shrink-0 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold transition-colors">
+            เตะเครื่องอื่นออก
+          </button>
+        </div>
         <div class="space-y-2.5">
           <div class="flex items-center justify-between">
             <h4 class="text-xs font-extrabold text-indigo-950">จัดการสมาชิกในผนังเพื่อน</h4>
@@ -680,13 +697,18 @@
           changed = true;
         }
 
-        // Force logout if current user gets blocked or removed by admin
-        if (currentUser && currentUser !== 'GUEST' && currentUser !== 'ฟารุก') {
-          if (blockedUsers[currentUser] || !users[currentUser]) {
+        // Force logout if blocked, deleted, or kicked/password-changed from another device
+        if (currentUser && currentUser !== 'GUEST') {
+          const me = users[currentUser];
+          if (currentUser !== 'ฟารุก' && (blockedUsers[currentUser] || !me)) {
             const wasBlocked = !!blockedUsers[currentUser];
             currentUser = null;
             renderSession();
             showToast(wasBlocked ? 'บัญชีของคุณถูกแอดมินบล็อกแล้ว' : 'โปรไฟล์ของคุณถูกลบออกจากผนังเพื่อนแล้ว', true);
+          } else if (me && (me.sessionVersion || 0) > localSessionVersion) {
+            currentUser = null;
+            renderSession();
+            showToast('มีการเปลี่ยนรหัสผ่านหรือสั่งออกจากระบบจากเครื่องอื่น กรุณาล็อกอินใหม่ครับ', true);
           }
         }
 
@@ -752,6 +774,7 @@
     let comments = [];
     let blockedUsers = {}; // { nickname: { nickname, blockedAt } }
     let currentUser = null;
+    let localSessionVersion = 0;
     let selectedNickname = 'ฟารุก';
     let pendingAvatar = undefined; // undefined = unchanged, null = remove, string = new dataURL
     let toastTimer = null;
@@ -1057,6 +1080,8 @@
       document.getElementById('editBio').value = u.bio || '';
       document.getElementById('editLocation').value = u.location || '';
       document.getElementById('editSocial').value = u.social || '';
+      const newPwdEl = document.getElementById('editNewPassword');
+      if (newPwdEl) newPwdEl.value = '';
 
       const favs = u.favorites || {};
       FAV_FIELDS.forEach(f => {
@@ -1241,6 +1266,7 @@
           saveData();
           setDeviceOwner(nick);
           pushUserToCloud(users[nick]);
+          localSessionVersion = users[nick].sessionVersion || 0;
           currentUser = nick;
           err.classList.add('hidden');
           document.getElementById('loginPassword').value = '';
@@ -1262,6 +1288,7 @@
           saveData();
           setDeviceOwner(nick);
           pushUserToCloud(users[nick]);
+          localSessionVersion = users[nick].sessionVersion || 0;
           currentUser = nick;
           err.classList.add('hidden');
           document.getElementById('loginPassword').value = '';
@@ -1280,6 +1307,7 @@
         }
 
         setDeviceOwner(nick);
+        localSessionVersion = users[nick].sessionVersion || 0;
         currentUser = nick;
         err.classList.add('hidden');
         document.getElementById('loginPassword').value = '';
@@ -1398,6 +1426,14 @@
         e.target.value = '';
       });
 
+      document.getElementById('kickOtherDevicesBtn').addEventListener('click', () => {
+        if (currentUser !== 'ฟารุก' || !users['ฟารุก']) return;
+        users['ฟารุก'].sessionVersion = (users['ฟารุก'].sessionVersion || 0) + 1;
+        localSessionVersion = users['ฟารุก'].sessionVersion;
+        saveData();
+        pushUserToCloud(users['ฟารุก']);
+        showToast('สั่งออกจากระบบเครื่องอื่นทั้งหมดแล้ว (เครื่องนี้ยังล็อกอินอยู่ครับ) 🔐');
+      });
       document.getElementById('adminPanelBtn').addEventListener('click', openAdminModal);
       document.getElementById('closeAdminBtn').addEventListener('click', closeAdminModal);
       document.getElementById('adminModal').addEventListener('click', (e) => {
@@ -1479,6 +1515,19 @@
         u.location = document.getElementById('editLocation').value.trim();
         u.social = document.getElementById('editSocial').value.trim();
 
+        const newPwd = (document.getElementById('editNewPassword').value || '').trim();
+        let pwdChanged = false;
+        if (newPwd) {
+          if (newPwd.length < 4) {
+            showToast('รหัสผ่านใหม่ต้องมีอย่างน้อย 4 ตัวอักษรครับ', true);
+            return;
+          }
+          u.passwordHash = hashPassword(u.nickname, newPwd);
+          u.sessionVersion = (u.sessionVersion || 0) + 1;
+          localSessionVersion = u.sessionVersion;
+          pwdChanged = true;
+        }
+
         if (pendingAvatar !== undefined) {
           u.avatar = pendingAvatar;
           u.customAvatar = true;
@@ -1495,7 +1544,7 @@
         renderFeatured(currentUser);
         renderFriendsWall();
         closeEditModal();
-        showToast('บันทึกและซิงค์โปรไฟล์แบบเรียลไทม์เรียบร้อยแล้ว ✨');
+        showToast(pwdChanged ? 'เปลี่ยนรหัสผ่านและออกจากระบบเครื่องอื่นเรียบร้อยแล้ว 🔐' : 'บันทึกและซิงค์โปรไฟล์แบบเรียลไทม์เรียบร้อยแล้ว ✨');
       });
 
       document.getElementById('friendsGrid').addEventListener('click', (e) => {
