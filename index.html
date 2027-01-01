@@ -156,6 +156,17 @@
       z-index: -1;
       pointer-events: none;
     }
+    .reels-snap-container {
+      scroll-snap-type: y mandatory;
+      overflow-y: scroll;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .reels-snap-container::-webkit-scrollbar { display: none; }
+    .reel-slide {
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+    }
     .has-card-bg {
       background-size: cover !important;
       background-position: center !important;
@@ -316,6 +327,11 @@
           class="hidden px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold transition-colors">
           แอดมิน
         </button>
+        <button id="openReelsBtn" type="button" title="ดูคลิป Reels"
+          class="px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-fuchsia-500 to-purple-600 hover:brightness-110 text-white text-xs font-bold inline-flex items-center gap-1 shadow-sm transition-all shrink-0">
+          <i data-lucide="clapperboard" class="w-3.5 h-3.5"></i>
+          Reels
+        </button>
         <button id="openNotifBtn" type="button" aria-label="ตั้งค่าการแจ้งเตือน" title="เปิด-ปิดการแจ้งเตือน"
           class="hidden relative w-8 h-8 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-700 flex items-center justify-center transition-colors">
           <i data-lucide="bell" class="w-3.5 h-3.5" id="notifBellOnIcon"></i>
@@ -435,6 +451,11 @@
             <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
             <span id="syncText">กำลังเชื่อมต่อ</span>
           </span>
+          <button id="wallReelsBtn" type="button"
+            class="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-fuchsia-500 to-purple-600 text-white text-[11px] font-bold inline-flex items-center gap-1 shadow-sm hover:brightness-110 transition-all">
+            <i data-lucide="clapperboard" class="w-3 h-3"></i>
+            Reels
+          </button>
           <span id="memberCount" class="px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-700 text-xs font-bold">1 คน</span>
         </div>
       </div>
@@ -716,6 +737,79 @@
           <div id="adminCommentsList" class="space-y-2"></div>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Full-Screen Reels Viewer Modal -->
+  <div id="reelsModal" class="hidden fixed inset-0 z-[75] bg-black text-white flex flex-col">
+    <!-- Floating Top Bar -->
+    <div class="absolute top-0 left-0 right-0 z-20 px-4 pt-4 pb-6 bg-gradient-to-b from-black/75 to-transparent flex items-center justify-between gap-2 pointer-events-none">
+      <div class="flex items-center gap-2 pointer-events-auto">
+        <i data-lucide="clapperboard" class="w-5 h-5 text-fuchsia-400"></i>
+        <span class="text-base font-extrabold tracking-tight drop-shadow">Reels</span>
+      </div>
+      <div class="flex items-center gap-1.5 pointer-events-auto">
+        <button id="shuffleReelsBtn" type="button" title="สุ่มลำดับคลิปใหม่"
+          class="px-2.5 py-1.5 rounded-full bg-black/50 hover:bg-black/70 border border-white/25 text-white text-xs font-bold inline-flex items-center gap-1">
+          <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>
+          สุ่ม
+        </button>
+        <button id="openPostReelBtn" type="button"
+          class="hidden px-3 py-1.5 rounded-full bg-gradient-to-r from-fuchsia-500 to-purple-600 text-white text-xs font-bold inline-flex items-center gap-1 shadow-lg">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+          ลงคลิป
+        </button>
+        <button id="closeReelsBtn" type="button" aria-label="ปิดหน้า Reels"
+          class="w-9 h-9 rounded-full bg-black/50 hover:bg-black/70 border border-white/25 text-white flex items-center justify-center">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+    <!-- Category Filter Strip -->
+    <div id="reelsCategoryBar" class="absolute top-14 left-0 right-0 z-20 px-3 flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+
+    <!-- Snap-Scrolling Vertical Feed -->
+    <div id="reelsFeed" class="reels-snap-container flex-1 w-full h-full"></div>
+  </div>
+
+  <!-- Post New Reel Modal -->
+  <div id="postReelModal" class="hidden fixed inset-0 z-[80] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-[28px] bg-white border border-purple-100 shadow-2xl overflow-hidden text-slate-900">
+      <div class="px-5 py-4 border-b border-purple-100 bg-gradient-to-r from-purple-50 via-pink-50 to-indigo-50 flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-indigo-950">🎬 ลงคลิป Reels ใหม่</h3>
+        <button id="closePostReelBtn" type="button" aria-label="ปิดหน้าลงคลิป"
+          class="w-8 h-8 rounded-full bg-white hover:bg-purple-100 border border-purple-200 flex items-center justify-center text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="postReelForm" class="p-5 space-y-3.5" novalidate>
+        <div class="space-y-1.5">
+          <label for="reelFileInput"
+            class="cursor-pointer w-full py-2.5 px-4 rounded-2xl border-2 border-dashed border-purple-300 bg-purple-50/50 hover:bg-purple-100/60 text-purple-800 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors">
+            <i data-lucide="video" class="w-4 h-4"></i>
+            อัปโหลดคลิปสั้น (.mp4 / .webm ไม่เกิน 4 MB)
+          </label>
+          <input id="reelFileInput" type="file" accept="video/mp4,video/webm,video/quicktime" class="hidden" />
+          <p id="reelFileName" class="text-[11px] text-emerald-700 font-semibold text-center hidden"></p>
+        </div>
+
+        <div class="space-y-1">
+          <label for="reelUrlInput" class="block text-[11px] font-bold text-indigo-950">หรือวางลิงก์คลิป (YouTube Shorts / IG Reel / .mp4)</label>
+          <input id="reelUrlInput" type="url" placeholder=""
+            class="w-full px-3.5 py-2.5 rounded-2xl border border-purple-200 bg-white text-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-purple-400/50" />
+        </div>
+
+        <div class="space-y-1">
+          <label for="reelCaptionInput" class="block text-[11px] font-bold text-indigo-950">คำบรรยายคลิป</label>
+          <input id="reelCaptionInput" type="text" maxlength="200" placeholder=""
+            class="w-full px-3.5 py-2.5 rounded-2xl border border-purple-200 bg-white text-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-purple-400/50" />
+        </div>
+
+        <button id="submitReelBtn" type="submit"
+          class="pastel-btn w-full py-2.5 rounded-2xl text-white text-sm font-bold transition-all">
+          โพสต์ลง Reels
+        </button>
+      </form>
     </div>
   </div>
 
@@ -3369,6 +3463,715 @@
     updateNotifBellUI();
     setTimeout(checkIncomingChatMessages, 1800);
     setInterval(checkIncomingChatMessages, 4500);
+
+    // === Full-Screen Vertical Reels Feed (Firebase /wall/reels) ===
+    let reelsCache = [];
+    let reelsCategory = 'ทั้งหมด';
+    const REEL_CATEGORIES = ['ทั้งหมด', 'อนิเมะ', 'แมว', 'ตลก', 'เพลง', 'รถ', 'เกม'];
+    let reelsMuted = true;
+
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function renderReelsCategoryBar() {
+      const bar = document.getElementById('reelsCategoryBar');
+      if (!bar) return;
+      bar.innerHTML = REEL_CATEGORIES.map(cat => {
+        const active = reelsCategory === cat;
+        return `<button type="button" data-reel-cat="${cat}"
+          class="reel-cat-btn shrink-0 px-3 py-1 rounded-full text-[11px] font-bold border transition-all ${active ? 'bg-fuchsia-500 border-fuchsia-400 text-white shadow' : 'bg-black/45 border-white/25 text-white/90 hover:bg-black/65'}">${cat}</button>`;
+      }).join('');
+    }
+    let pendingReelVideoData = null;
+    let reelObserver = null;
+
+    const STARTER_REELS = [
+  {
+    "id": "st_an_1",
+    "category": "อนิเมะ",
+    "author": "RUKKY Club",
+    "caption": "Naruto Uzumaki Edit 🔥 #anime #naruto",
+    "videoUrl": "https://www.youtube.com/shorts/r4tDLOwCiac",
+    "time": "อนิเมะ",
+    "ts": 2000,
+    "starter": true
+  },
+  {
+    "id": "st_an_2",
+    "category": "อนิเมะ",
+    "author": "RUKKY Club",
+    "caption": "Gojo vs Naruto Edit 🥶 #gojo #naruto",
+    "videoUrl": "https://www.youtube.com/shorts/zQs2zICyTkI",
+    "time": "อนิเมะ",
+    "ts": 1999,
+    "starter": true
+  },
+  {
+    "id": "st_an_3",
+    "category": "อนิเมะ",
+    "author": "RUKKY Club",
+    "caption": "Naruto vs Gojo 🔥 #jujutsukaisen",
+    "videoUrl": "https://www.youtube.com/shorts/sEWm-ECVJpQ",
+    "time": "อนิเมะ",
+    "ts": 1998,
+    "starter": true
+  },
+  {
+    "id": "st_an_4",
+    "category": "อนิเมะ",
+    "author": "RUKKY Club",
+    "caption": "Naruto x Gojo Edit ⚡ #animeedit",
+    "videoUrl": "https://www.youtube.com/shorts/xyNsoAwZGNA",
+    "time": "อนิเมะ",
+    "ts": 1997,
+    "starter": true
+  },
+  {
+    "id": "st_an_5",
+    "category": "อนิเมะ",
+    "author": "RUKKY Club",
+    "caption": "Demon Slayer x One Piece Edit ⚔️",
+    "videoUrl": "https://www.youtube.com/shorts/_tPVqLCMIKs",
+    "time": "อนิเมะ",
+    "ts": 1996,
+    "starter": true
+  },
+  {
+    "id": "st_an_6",
+    "category": "อนิเมะ",
+    "author": "RUKKY Club",
+    "caption": "Demon Slayer × JJK × One Piece 🔥",
+    "videoUrl": "https://www.youtube.com/shorts/WZ7Z1y0eb_0",
+    "time": "อนิเมะ",
+    "ts": 1995,
+    "starter": true
+  },
+  {
+    "id": "st_an_7",
+    "category": "อนิเมะ",
+    "author": "RUKKY Club",
+    "caption": "Luffy, Gojo & Tanjiro Multi Edit ✨",
+    "videoUrl": "https://www.youtube.com/shorts/la2ZGF674Ok",
+    "time": "อนิเมะ",
+    "ts": 1994,
+    "starter": true
+  },
+  {
+    "id": "st_cat_1",
+    "category": "แมว",
+    "author": "RUKKY Club",
+    "caption": "คลิปแมวน่ารักๆ ฮาๆ 😹 #cat",
+    "videoUrl": "https://www.youtube.com/shorts/E-6U3VdmaLw",
+    "time": "แมว",
+    "ts": 1993,
+    "starter": true
+  },
+  {
+    "id": "st_cat_2",
+    "category": "แมว",
+    "author": "RUKKY Club",
+    "caption": "ลูกแมวซนสุดน่ารัก 🐾 #kitten",
+    "videoUrl": "https://www.youtube.com/shorts/aSk8Jce5uTs",
+    "time": "แมว",
+    "ts": 1992,
+    "starter": true
+  },
+  {
+    "id": "st_cat_3",
+    "category": "แมว",
+    "author": "RUKKY Club",
+    "caption": "น้องแมวทำหน้าตลก 🐈 #funnycat",
+    "videoUrl": "https://www.youtube.com/shorts/IFgOyEiYhYo",
+    "time": "แมว",
+    "ts": 1991,
+    "starter": true
+  },
+  {
+    "id": "st_cat_4",
+    "category": "แมว",
+    "author": "RUKKY Club",
+    "caption": "ดูแล้วต้องยิ้มกับลูกแมว 😻",
+    "videoUrl": "https://www.youtube.com/shorts/pkzjpaNL8P8",
+    "time": "แมว",
+    "ts": 1990,
+    "starter": true
+  },
+  {
+    "id": "st_cat_5",
+    "category": "แมว",
+    "author": "RUKKY Club",
+    "caption": "แมวเต้นเพลงไทย 😹🎶",
+    "videoUrl": "https://www.youtube.com/shorts/xZx9D5lsjX4",
+    "time": "แมว",
+    "ts": 1989,
+    "starter": true
+  },
+  {
+    "id": "st_cat_6",
+    "category": "แมว",
+    "author": "RUKKY Club",
+    "caption": "น้องแมวแดนซ์เพลงฮิต 🔥 #catdance",
+    "videoUrl": "https://www.youtube.com/shorts/rv3cDLqfsRw",
+    "time": "แมว",
+    "ts": 1988,
+    "starter": true
+  },
+  {
+    "id": "st_fun_1",
+    "category": "ตลก",
+    "author": "RUKKY Club",
+    "caption": "มีมตลกๆ ฮาลั่น 😂 #funny #meme",
+    "videoUrl": "https://www.youtube.com/shorts/bD9w7IWlB6M",
+    "time": "ตลก",
+    "ts": 1987,
+    "starter": true
+  },
+  {
+    "id": "st_fun_2",
+    "category": "ตลก",
+    "author": "RUKKY Club",
+    "caption": "รวมมีมไวรัลขำๆ 🤣",
+    "videoUrl": "https://www.youtube.com/shorts/HzARzVLOAkM",
+    "time": "ตลก",
+    "ts": 1986,
+    "starter": true
+  },
+  {
+    "id": "st_fun_3",
+    "category": "ตลก",
+    "author": "RUKKY Club",
+    "caption": "รวมช็อตเฟลฮาๆ 😆 #fail",
+    "videoUrl": "https://www.youtube.com/shorts/IRYZQe9VtMQ",
+    "time": "ตลก",
+    "ts": 1985,
+    "starter": true
+  },
+  {
+    "id": "st_fun_4",
+    "category": "ตลก",
+    "author": "RUKKY Club",
+    "caption": "กลั้นขำไม่ไหวจริงๆ 😂 #comedy",
+    "videoUrl": "https://www.youtube.com/shorts/iF7a7pLaGlA",
+    "time": "ตลก",
+    "ts": 1984,
+    "starter": true
+  },
+  {
+    "id": "st_mus_1",
+    "category": "เพลง",
+    "author": "RUKKY Club",
+    "caption": "คัฟเวอร์เพลงเพราะๆ ฟีลดี 🎵",
+    "videoUrl": "https://www.youtube.com/shorts/7jsnu4zNaOM",
+    "time": "เพลง",
+    "ts": 1983,
+    "starter": true
+  },
+  {
+    "id": "st_mus_2",
+    "category": "เพลง",
+    "author": "RUKKY Club",
+    "caption": "Atlantis Cover ฟังชิลๆ ❤️🎶",
+    "videoUrl": "https://www.youtube.com/shorts/awYgdRm2Umk",
+    "time": "เพลง",
+    "ts": 1982,
+    "starter": true
+  },
+  {
+    "id": "st_mus_3",
+    "category": "เพลง",
+    "author": "RUKKY Club",
+    "caption": "เพลงรักไทยเพราะๆ ฟังสบาย ✨",
+    "videoUrl": "https://www.youtube.com/shorts/1z1enHJRV6I",
+    "time": "เพลง",
+    "ts": 1981,
+    "starter": true
+  },
+  {
+    "id": "st_mus_4",
+    "category": "เพลง",
+    "author": "RUKKY Club",
+    "caption": "ดนตรีสดเพลงไทยชิลๆ 🎤",
+    "videoUrl": "https://www.youtube.com/shorts/5LDws9B0bCM",
+    "time": "เพลง",
+    "ts": 1980,
+    "starter": true
+  },
+  {
+    "id": "st_mus_5",
+    "category": "เพลง",
+    "author": "RUKKY Club",
+    "caption": "Thai Pop Cover ละมุนใจ 🎧",
+    "videoUrl": "https://www.youtube.com/shorts/Xtz7oBRLCuM",
+    "time": "เพลง",
+    "ts": 1979,
+    "starter": true
+  },
+  {
+    "id": "st_mus_6",
+    "category": "เพลง",
+    "author": "RUKKY Club",
+    "caption": "พระอาทิตย์ตกทะเลพัทยา ชลบุรี 🌅",
+    "videoUrl": "https://www.youtube.com/shorts/rm7ttdbPh80",
+    "time": "เพลง",
+    "ts": 1978,
+    "starter": true
+  },
+  {
+    "id": "st_car_1",
+    "category": "รถ",
+    "author": "RUKKY Club",
+    "caption": "จัดอันดับเสียงท่อ JDM โหดๆ 🏎️🔥",
+    "videoUrl": "https://www.youtube.com/shorts/eqZHn2TRHAA",
+    "time": "รถ",
+    "ts": 1977,
+    "starter": true
+  },
+  {
+    "id": "st_car_2",
+    "category": "รถ",
+    "author": "RUKKY Club",
+    "caption": "Clean Car Edit 4K JDM Drift 🌙",
+    "videoUrl": "https://www.youtube.com/shorts/zJXsmCTKME0",
+    "time": "รถ",
+    "ts": 1976,
+    "starter": true
+  },
+  {
+    "id": "st_car_3",
+    "category": "รถ",
+    "author": "RUKKY Club",
+    "caption": "2JZ Supra ท่อไฟลุก 😤🔥",
+    "videoUrl": "https://www.youtube.com/shorts/SGLMyUl6pFQ",
+    "time": "รถ",
+    "ts": 1975,
+    "starter": true
+  },
+  {
+    "id": "st_car_4",
+    "category": "รถ",
+    "author": "RUKKY Club",
+    "caption": "Lamborghini ดริฟต์สุดมันส์ 🏎️",
+    "videoUrl": "https://www.youtube.com/shorts/6HQTkiNFMvU",
+    "time": "รถ",
+    "ts": 1974,
+    "starter": true
+  },
+  {
+    "id": "st_car_5",
+    "category": "รถ",
+    "author": "RUKKY Club",
+    "caption": "Lamborghini ดริฟต์บนสนามเปียก 🔥",
+    "videoUrl": "https://www.youtube.com/shorts/Yh6VzWmoQ4c",
+    "time": "รถ",
+    "ts": 1973,
+    "starter": true
+  },
+  {
+    "id": "st_gm_1",
+    "category": "เกม",
+    "author": "RUKKY Club",
+    "caption": "Free Fire 1v4 Clutch โหดจัด ☠️",
+    "videoUrl": "https://www.youtube.com/shorts/J8x1NwVKw30",
+    "time": "เกม",
+    "ts": 1972,
+    "starter": true
+  },
+  {
+    "id": "st_gm_2",
+    "category": "เกม",
+    "author": "RUKKY Club",
+    "caption": "ไฮไลท์ช็อตเด็ด Free Fire 🔥",
+    "videoUrl": "https://www.youtube.com/shorts/ICCRh2NIWvk",
+    "time": "เกม",
+    "ts": 1971,
+    "starter": true
+  },
+  {
+    "id": "st_gm_3",
+    "category": "เกม",
+    "author": "RUKKY Club",
+    "caption": "Free Fire MAX One Tap คลัชต์เดือด 😱",
+    "videoUrl": "https://www.youtube.com/shorts/f_MUumqFIkg",
+    "time": "เกม",
+    "ts": 1970,
+    "starter": true
+  },
+  {
+    "id": "st_gm_4",
+    "category": "เกม",
+    "author": "RUKKY Club",
+    "caption": "หลังจบแรงค์ Valorant 😂🎮",
+    "videoUrl": "https://www.youtube.com/shorts/Pa_Oc4XEVWE",
+    "time": "เกม",
+    "ts": 1969,
+    "starter": true
+  },
+  {
+    "id": "st_gm_5",
+    "category": "เกม",
+    "author": "RUKKY Club",
+    "caption": "เมื่อสาย Valorant มาเล่น Minecraft 🤣",
+    "videoUrl": "https://www.youtube.com/shorts/m7GiExFeaqw",
+    "time": "เกม",
+    "ts": 1968,
+    "starter": true
+  }
+];
+
+    function getReelEmbedUrl(url) {
+      if (!url) return null;
+      const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/i);
+      if (ytMatch) {
+        return `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=0&loop=1&playlist=${ytMatch[1]}&playsinline=1&rel=0`;
+      }
+      const igMatch = url.match(/instagram\.com\/(?:reel|reels|p)\/([a-zA-Z0-9_-]+)/i);
+      if (igMatch) {
+        return `https://www.instagram.com/reel/${igMatch[1]}/embed/`;
+      }
+      return null;
+    }
+
+    function renderReelsFeed() {
+      const feed = document.getElementById('reelsFeed');
+      if (!feed) return;
+      if (!reelsCache.length) {
+        feed.innerHTML = `<div class="h-full w-full flex flex-col items-center justify-center text-center p-8 space-y-2 text-slate-300">
+          <i data-lucide="clapperboard" class="w-12 h-12 text-fuchsia-400 opacity-80"></i>
+          <p class="text-sm font-bold text-white">ยังไม่มีคลิป Reels</p>
+          <p class="text-xs text-slate-400">กดปุ่ม "+ ลงคลิป" ด้านบนขวาเพื่อโพสต์คลิปแรกได้เลยครับ!</p>
+        </div>`;
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      renderReelsCategoryBar();
+      const filteredReels = reelsCategory === 'ทั้งหมด'
+        ? reelsCache
+        : reelsCache.filter(r => r.category === reelsCategory || !r.starter);
+      const isAdmin = currentUser === 'ฟารุก';
+      if (!filteredReels.length) {
+        feed.innerHTML = `<div class="h-full flex items-center justify-center text-xs text-slate-300">ยังไม่มีคลิปในหมวดนี้</div>`;
+        return;
+      }
+      feed.innerHTML = filteredReels.map(r => {
+        const authorObj = users[r.author] || {};
+        const ava = authorObj.avatar
+          ? `<img src="${authorObj.avatar}" alt="${escapeHtml(r.author)}" class="w-9 h-9 rounded-full object-cover object-[50%_28%] border-2 border-white/80" />`
+          : `<div class="w-9 h-9 rounded-full bg-purple-600 text-white font-extrabold text-sm flex items-center justify-center border-2 border-white/80">${escapeHtml((r.author || '?').charAt(0))}</div>`;
+        const likesMap = r.likes && typeof r.likes === 'object' ? r.likes : {};
+        const likeCount = Object.keys(likesMap).length;
+        const myKey = currentUser && currentUser !== 'GUEST' ? safeKey(currentUser) : '';
+        const likedByMe = myKey && Boolean(likesMap[myKey]);
+        const canDel = !r.starter && currentUser && currentUser !== 'GUEST' && (r.author === currentUser || isAdmin);
+        const ytEmbed = getReelEmbedUrl(r.videoUrl || '');
+        const mediaHtml = r.videoData
+          ? `<video class="reel-video w-full h-full object-cover bg-black" src="${r.videoData}" loop playsinline webkit-playsinline ${reelsMuted ? 'muted' : ''} preload="metadata"></video>`
+          : (ytEmbed
+            ? `<iframe class="reel-iframe w-full h-full bg-black" data-src="${ytEmbed}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`
+            : `<video class="reel-video w-full h-full object-cover bg-black" src="${escapeHtml(r.videoUrl || '')}" loop playsinline webkit-playsinline ${reelsMuted ? 'muted' : ''} preload="metadata"></video>`);
+
+        return `
+          <div class="reel-slide relative w-full h-full bg-black flex items-center justify-center overflow-hidden" data-reel-id="${escapeHtml(r.id)}">
+            ${mediaHtml}
+
+            <!-- Bottom Gradient Info -->
+            <div class="pointer-events-none absolute inset-x-0 bottom-0 p-4 pr-20 pb-8 bg-gradient-to-t from-black/80 via-black/35 to-transparent space-y-2">
+              <div class="flex items-center gap-2.5">
+                ${ava}
+                <div>
+                  <div class="text-sm font-extrabold text-white drop-shadow">${escapeHtml(r.author || 'สมาชิก')}</div>
+                  <div class="text-[10px] text-white/75">${escapeHtml(r.time || '')}</div>
+                </div>
+              </div>
+              ${r.caption ? `<p class="text-xs sm:text-sm text-white/95 leading-relaxed drop-shadow break-words">${linkifyHtml(r.caption)}</p>` : ''}
+            </div>
+
+            <!-- Right Vertical Action Rail -->
+            <div class="absolute right-3 bottom-8 z-10 flex flex-col items-center gap-4">
+              <button type="button" data-like-reel="${escapeHtml(r.id)}"
+                class="reel-like-btn flex flex-col items-center gap-1 text-white drop-shadow">
+                <div class="w-11 h-11 rounded-full ${likedByMe ? 'bg-rose-500' : 'bg-black/45'} backdrop-blur-sm border border-white/25 flex items-center justify-center transition-colors">
+                  <i data-lucide="heart" class="w-5 h-5 ${likedByMe ? 'fill-white text-white' : 'text-white'}"></i>
+                </div>
+                <span class="text-[11px] font-bold">${likeCount}</span>
+              </button>
+
+              ${!ytEmbed ? `
+              <button type="button" class="reel-mute-btn flex flex-col items-center gap-1 text-white drop-shadow">
+                <div class="w-11 h-11 rounded-full bg-black/45 backdrop-blur-sm border border-white/25 flex items-center justify-center">
+                  <i data-lucide="${reelsMuted ? 'volume-x' : 'volume-2'}" class="w-5 h-5"></i>
+                </div>
+                <span class="text-[10px] font-bold">${reelsMuted ? 'ปิดเสียง' : 'เปิดเสียง'}</span>
+              </button>` : ''}
+
+              ${canDel ? `
+              <button type="button" data-del-reel="${escapeHtml(r.id)}"
+                class="reel-del-btn flex flex-col items-center gap-1 text-white drop-shadow">
+                <div class="w-11 h-11 rounded-full bg-rose-600/80 backdrop-blur-sm border border-white/25 flex items-center justify-center">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </div>
+                <span class="text-[10px] font-bold">ลบ</span>
+              </button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (window.lucide) lucide.createIcons();
+      setupReelObserver();
+    }
+
+    function setupReelObserver() {
+      if (reelObserver) reelObserver.disconnect();
+      const feed = document.getElementById('reelsFeed');
+      if (!feed) return;
+      reelObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          const vid = entry.target.querySelector('video.reel-video');
+          const ifr = entry.target.querySelector('iframe.reel-iframe');
+          if (entry.isIntersecting) {
+            if (vid) {
+              vid.muted = reelsMuted;
+              vid.play().catch(() => {});
+            }
+            if (ifr && !ifr.getAttribute('src') && ifr.dataset.src) {
+              ifr.setAttribute('src', ifr.dataset.src);
+            }
+          } else {
+            if (vid) vid.pause();
+            if (ifr && ifr.getAttribute('src')) {
+              ifr.removeAttribute('src');
+            }
+          }
+        });
+      }, { root: feed, threshold: 0.65 });
+      feed.querySelectorAll('.reel-slide').forEach(slide => reelObserver.observe(slide));
+    }
+
+    async function fetchReels() {
+      const feed = document.getElementById('reelsFeed');
+      try {
+        const res = await fetch(`${FIREBASE_DB_URL}/wall/reels.json`, { cache: 'no-store' });
+        if (!res.ok) {
+          if (feed && (res.status === 401 || res.status === 403)) {
+            feed.innerHTML = `<div class="h-full flex items-center justify-center p-6 text-center">
+              <div class="max-w-xs p-5 rounded-2xl bg-amber-500/20 border border-amber-300/40 text-amber-100 text-xs space-y-1.5">
+                <p class="font-bold text-sm">ยังไม่ได้เปิดสิทธิ์ reels ใน Firebase Rules</p>
+                <p>เพิ่มบล็อก <code class="font-mono">reels</code> ใน Firebase Rules แล้วกด Publish เพื่อใช้งานได้เลยครับ</p>
+              </div>
+            </div>`;
+          }
+          return;
+        }
+        const data = await res.json();
+        const remoteReels = data && typeof data === 'object'
+          ? Object.values(data).filter(Boolean).sort((a, b) => (b.ts || 0) - (a.ts || 0))
+          : [];
+        reelsCache = [...remoteReels, ...shuffleArray(STARTER_REELS)];
+        renderReelsFeed();
+      } catch (e) {
+        showToast('โหลดคลิป Reels ไม่สำเร็จ', true);
+      }
+    }
+
+    function openReelsModal() {
+      const modal = document.getElementById('reelsModal');
+      if (!modal) return;
+      const postBtn = document.getElementById('openPostReelBtn');
+      if (postBtn) postBtn.classList.toggle('hidden', !(currentUser && currentUser !== 'GUEST'));
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      document.getElementById('reelsFeed').innerHTML = `<div class="h-full flex items-center justify-center text-xs text-slate-300">กำลังโหลดคลิป Reels...</div>`;
+      fetchReels();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeReelsModal() {
+      const modal = document.getElementById('reelsModal');
+      if (modal) modal.classList.add('hidden');
+      document.body.style.overflow = '';
+      if (reelObserver) { reelObserver.disconnect(); reelObserver = null; }
+      document.querySelectorAll('#reelsFeed video').forEach(v => v.pause());
+    }
+
+    document.getElementById('openReelsBtn').addEventListener('click', openReelsModal);
+    const wallReelsBtnEl = document.getElementById('wallReelsBtn');
+    if (wallReelsBtnEl) wallReelsBtnEl.addEventListener('click', openReelsModal);
+    document.getElementById('closeReelsBtn').addEventListener('click', closeReelsModal);
+
+    // Tap video to play/pause, handle Like / Mute / Delete
+    document.getElementById('reelsFeed').addEventListener('click', async (e) => {
+      const likeBtn = e.target.closest('.reel-like-btn');
+      if (likeBtn) {
+        if (!currentUser || currentUser === 'GUEST') {
+          showToast('กรุณาเข้าสู่ระบบก่อนกดถูกใจนะครับ', true);
+          return;
+        }
+        const rid = likeBtn.dataset.likeReel;
+        const reel = reelsCache.find(r => r.id === rid);
+        if (!reel) return;
+        const myKey = safeKey(currentUser);
+        if (!reel.likes || typeof reel.likes !== 'object') reel.likes = {};
+        const already = Boolean(reel.likes[myKey]);
+        try {
+          if (already) {
+            await fetch(`${FIREBASE_DB_URL}/wall/reels/${encodeURIComponent(rid)}/likes/${myKey}.json`, { method: 'DELETE' });
+            delete reel.likes[myKey];
+          } else {
+            await fetch(`${FIREBASE_DB_URL}/wall/reels/${encodeURIComponent(rid)}/likes/${myKey}.json`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(true)
+            });
+            reel.likes[myKey] = true;
+          }
+          const span = likeBtn.querySelector('span');
+          const box = likeBtn.querySelector('div');
+          const heart = likeBtn.querySelector('svg, i');
+          if (span) span.textContent = String(Object.keys(reel.likes).length);
+          if (box) box.classList.toggle('bg-rose-500', !already);
+          if (box) box.classList.toggle('bg-black/45', already);
+          if (heart) heart.classList.toggle('fill-white', !already);
+        } catch (err) {}
+        return;
+      }
+
+      const muteBtn = e.target.closest('.reel-mute-btn');
+      if (muteBtn) {
+        reelsMuted = !reelsMuted;
+        document.querySelectorAll('#reelsFeed video.reel-video').forEach(v => { v.muted = reelsMuted; });
+        document.querySelectorAll('#reelsFeed .reel-mute-btn').forEach(b => {
+          b.innerHTML = `<div class="w-11 h-11 rounded-full bg-black/45 backdrop-blur-sm border border-white/25 flex items-center justify-center"><i data-lucide="${reelsMuted ? 'volume-x' : 'volume-2'}" class="w-5 h-5"></i></div><span class="text-[10px] font-bold">${reelsMuted ? 'ปิดเสียง' : 'เปิดเสียง'}</span>`;
+        });
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      const delBtn = e.target.closest('.reel-del-btn');
+      if (delBtn) {
+        const rid = delBtn.dataset.delReel;
+        try {
+          const res = await fetch(`${FIREBASE_DB_URL}/wall/reels/${encodeURIComponent(rid)}.json`, { method: 'DELETE' });
+          if (res.ok) {
+            reelsCache = reelsCache.filter(r => r.id !== rid);
+            renderReelsFeed();
+            showToast('ลบคลิปเรียบร้อยแล้ว');
+          }
+        } catch (err) {
+          showToast('ลบคลิปไม่สำเร็จ', true);
+        }
+        return;
+      }
+
+      const vid = e.target.closest('video.reel-video');
+      if (vid) {
+        if (vid.paused) vid.play().catch(() => {});
+        else vid.pause();
+      }
+    });
+
+    // Post New Reel modal
+    document.getElementById('openPostReelBtn').addEventListener('click', () => {
+      pendingReelVideoData = null;
+      document.getElementById('reelFileInput').value = '';
+      document.getElementById('reelFileName').classList.add('hidden');
+      document.getElementById('reelUrlInput').value = '';
+      document.getElementById('reelCaptionInput').value = '';
+      document.getElementById('postReelModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    });
+    document.getElementById('closePostReelBtn').addEventListener('click', () => {
+      document.getElementById('postReelModal').classList.add('hidden');
+    });
+    document.getElementById('postReelModal').addEventListener('click', (e) => {
+      if (e.target.id === 'postReelModal') document.getElementById('postReelModal').classList.add('hidden');
+    });
+    document.getElementById('reelFileInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      const nameEl = document.getElementById('reelFileName');
+      if (!file) return;
+      if (!file.type.startsWith('video/')) {
+        showToast('กรุณาเลือกไฟล์วิดีโอ (.mp4 / .webm) เท่านั้นนะครับ', true);
+        return;
+      }
+      if (file.size > 4 * 1024 * 1024) {
+        showToast('คลิปใหญ่เกิน 4 MB ลองตัดคลิปให้สั้นลง หรือวางลิงก์แทนนะครับ', true);
+        e.target.value = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        pendingReelVideoData = reader.result;
+        nameEl.textContent = `เลือกคลิปแล้ว: ${file.name}`;
+        nameEl.classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    });
+    document.getElementById('postReelForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentUser || currentUser === 'GUEST') return;
+      const url = (document.getElementById('reelUrlInput').value || '').trim();
+      const caption = (document.getElementById('reelCaptionInput').value || '').trim();
+      if (!pendingReelVideoData && !url) {
+        showToast('กรุณาอัปโหลดคลิปสั้น หรือวางลิงก์คลิปก่อนนะครับ', true);
+        return;
+      }
+      const now = new Date();
+      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      const reelObj = {
+        id: 'r_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        author: currentUser,
+        caption,
+        videoData: pendingReelVideoData || '',
+        videoUrl: pendingReelVideoData ? '' : url,
+        time: timeStr,
+        ts: Date.now()
+      };
+      const btn = document.getElementById('submitReelBtn');
+      btn.disabled = true;
+      btn.textContent = 'กำลังโพสต์...';
+      try {
+        const res = await fetch(`${FIREBASE_DB_URL}/wall/reels/${encodeURIComponent(reelObj.id)}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(reelObj)
+        });
+        if (!res.ok) {
+          showToast(res.status === 401 || res.status === 403 ? 'ยังไม่ได้เปิดสิทธิ์ reels ใน Firebase Rules' : 'โพสต์คลิปไม่สำเร็จ', true);
+        } else {
+          document.getElementById('postReelModal').classList.add('hidden');
+          reelsCache = [reelObj, ...reelsCache.filter(x => !x.starter)];
+          renderReelsFeed();
+          showToast('โพสต์คลิป Reels เรียบร้อยแล้ว!');
+        }
+      } catch (err) {
+        showToast('เชื่อมต่อเพื่อโพสต์คลิปไม่สำเร็จ', true);
+      }
+      btn.disabled = false;
+      btn.textContent = 'โพสต์ลง Reels';
+    });
+
+    document.getElementById('shuffleReelsBtn').addEventListener('click', () => {
+      reelsCache = shuffleArray(reelsCache);
+      renderReelsFeed();
+      const feed = document.getElementById('reelsFeed');
+      if (feed) feed.scrollTop = 0;
+      showToast('สุ่มลำดับคลิปใหม่แล้วครับ!');
+    });
+    document.getElementById('reelsCategoryBar').addEventListener('click', (e) => {
+      const btn = e.target.closest('.reel-cat-btn');
+      if (!btn || !btn.dataset.reelCat) return;
+      reelsCategory = btn.dataset.reelCat;
+      renderReelsFeed();
+      const feed = document.getElementById('reelsFeed');
+      if (feed) feed.scrollTop = 0;
+    });
 </script>
 </body>
 </html>
