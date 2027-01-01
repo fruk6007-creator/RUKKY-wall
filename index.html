@@ -788,45 +788,70 @@
     <img id="imgLightboxEl" src="" alt="รูปภาพในแชท" class="max-w-full max-h-[88vh] rounded-2xl shadow-2xl object-contain" />
   </div>
 
-  <!-- Voice Call Modal -->
-  <div id="callModal" class="hidden fixed inset-0 z-[60] bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="w-full max-w-xs rounded-[32px] bg-gradient-to-b from-indigo-950 via-purple-950 to-slate-950 border border-white/15 shadow-2xl p-6 text-center text-white space-y-5">
-      <div class="space-y-1">
-        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-[11px] font-semibold text-purple-200">
-          <i data-lucide="phone-call" class="w-3 h-3"></i>
-          โทรด้วยเสียง
+  <!-- Voice & Video Call Modal -->
+  <div id="callModal" class="hidden fixed inset-0 z-[60] bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div id="callCard" class="relative w-full max-w-xs rounded-[32px] bg-gradient-to-b from-indigo-950 via-purple-950 to-slate-950 border border-white/15 shadow-2xl p-6 text-center text-white space-y-5 overflow-hidden">
+      <!-- Remote Video (Video Call Mode) -->
+      <video id="remoteCallVideo" autoplay playsinline webkit-playsinline class="hidden absolute inset-0 w-full h-full object-cover bg-slate-950 z-0"></video>
+      <div id="videoCallGradientTop" class="hidden absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/70 via-black/30 to-transparent pointer-events-none z-10"></div>
+      <div id="videoCallGradientBot" class="hidden absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-black/75 via-black/35 to-transparent pointer-events-none z-10"></div>
+
+      <!-- Local Video PiP (Video Call Mode) -->
+      <video id="localCallVideo" autoplay muted playsinline webkit-playsinline class="hidden absolute top-24 right-4 w-24 h-36 rounded-2xl object-cover bg-slate-900 border-2 border-white/45 shadow-2xl z-20 -scale-x-100"></video>
+
+      <!-- Header / Peer Info -->
+      <div id="callInfoSection" class="relative z-20 space-y-3">
+        <div class="space-y-1">
+          <div id="callTypeBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-[11px] font-semibold text-purple-200 backdrop-blur-sm">
+            <i data-lucide="phone-call" class="w-3 h-3" id="callTypeIconPhone"></i>
+            <i data-lucide="video" class="w-3 h-3 hidden" id="callTypeIconVideo"></i>
+            <span id="callTypeLabel">โทรด้วยเสียง</span>
+          </div>
+        </div>
+
+        <div id="callAvatarWrap" class="mx-auto w-24 h-24 rounded-full border-4 border-purple-400/50 bg-purple-800/60 overflow-hidden flex items-center justify-center text-3xl font-extrabold text-white shadow-lg"></div>
+
+        <div class="space-y-1">
+          <h3 id="callPeerName" class="text-xl font-extrabold tracking-tight drop-shadow">—</h3>
+          <p id="callStatusText" class="text-xs text-purple-200 drop-shadow">กำลังโทรออก...</p>
+          <p id="callTimerText" class="hidden text-sm font-mono font-bold text-emerald-300 pt-0.5 drop-shadow">00:00</p>
         </div>
       </div>
 
-      <div id="callAvatarWrap" class="mx-auto w-24 h-24 rounded-full border-4 border-purple-400/50 bg-purple-800/60 overflow-hidden flex items-center justify-center text-3xl font-extrabold text-white shadow-lg"></div>
+      <!-- Controls -->
+      <div id="callControlsWrap" class="relative z-20 pt-2">
+        <div id="callIncomingBtns" class="hidden flex items-center justify-center gap-5">
+          <button id="rejectCallBtn" type="button" aria-label="ปฏิเสธสาย"
+            class="w-14 h-14 rounded-full bg-rose-500 hover:bg-rose-600 text-white shadow-lg flex items-center justify-center transition-transform active:scale-95">
+            <i data-lucide="phone-off" class="w-6 h-6"></i>
+          </button>
+          <button id="acceptCallBtn" type="button" aria-label="รับสาย"
+            class="w-14 h-14 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white shadow-lg flex items-center justify-center transition-transform active:scale-95 animate-pulse">
+            <i data-lucide="phone" class="w-6 h-6" id="acceptIconPhone"></i>
+            <i data-lucide="video" class="w-6 h-6 hidden" id="acceptIconVideo"></i>
+          </button>
+        </div>
 
-      <div class="space-y-1">
-        <h3 id="callPeerName" class="text-xl font-extrabold tracking-tight">—</h3>
-        <p id="callStatusText" class="text-xs text-purple-200">กำลังโทรออก...</p>
-        <p id="callTimerText" class="hidden text-sm font-mono font-bold text-emerald-300 pt-0.5">00:00</p>
-      </div>
-
-      <div id="callIncomingBtns" class="hidden flex items-center justify-center gap-5 pt-2">
-        <button id="rejectCallBtn" type="button" aria-label="ปฏิเสธสาย"
-          class="w-14 h-14 rounded-full bg-rose-500 hover:bg-rose-600 text-white shadow-lg flex items-center justify-center transition-transform active:scale-95">
-          <i data-lucide="phone-off" class="w-6 h-6"></i>
-        </button>
-        <button id="acceptCallBtn" type="button" aria-label="รับสาย"
-          class="w-14 h-14 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white shadow-lg flex items-center justify-center transition-transform active:scale-95 animate-pulse">
-          <i data-lucide="phone" class="w-6 h-6"></i>
-        </button>
-      </div>
-
-      <div id="callActiveBtns" class="hidden flex items-center justify-center gap-5 pt-2">
-        <button id="toggleMuteBtn" type="button" aria-label="เปิดหรือปิดไมโครโฟน"
-          class="w-12 h-12 rounded-full bg-white/15 hover:bg-white/25 text-white border border-white/20 flex items-center justify-center transition-colors">
-          <i data-lucide="mic" class="w-5 h-5" id="micIconOn"></i>
-          <i data-lucide="mic-off" class="w-5 h-5 hidden" id="micIconOff"></i>
-        </button>
-        <button id="hangupCallBtn" type="button" aria-label="วางสาย"
-          class="w-14 h-14 rounded-full bg-rose-500 hover:bg-rose-600 text-white shadow-lg flex items-center justify-center transition-transform active:scale-95">
-          <i data-lucide="phone-off" class="w-6 h-6"></i>
-        </button>
+        <div id="callActiveBtns" class="hidden flex items-center justify-center gap-3.5">
+          <button id="toggleMuteBtn" type="button" aria-label="เปิดหรือปิดไมโครโฟน"
+            class="w-12 h-12 rounded-full bg-white/15 hover:bg-white/25 text-white border border-white/20 backdrop-blur-sm flex items-center justify-center transition-colors">
+            <i data-lucide="mic" class="w-5 h-5" id="micIconOn"></i>
+            <i data-lucide="mic-off" class="w-5 h-5 hidden" id="micIconOff"></i>
+          </button>
+          <button id="toggleCamBtn" type="button" aria-label="เปิดหรือปิดกล้อง"
+            class="hidden w-12 h-12 rounded-full bg-white/15 hover:bg-white/25 text-white border border-white/20 backdrop-blur-sm flex items-center justify-center transition-colors">
+            <i data-lucide="video" class="w-5 h-5" id="camIconOn"></i>
+            <i data-lucide="video-off" class="w-5 h-5 hidden" id="camIconOff"></i>
+          </button>
+          <button id="switchCamBtn" type="button" aria-label="สลับกล้องหน้าหรือหลัง"
+            class="hidden w-12 h-12 rounded-full bg-white/15 hover:bg-white/25 text-white border border-white/20 backdrop-blur-sm flex items-center justify-center transition-colors">
+            <i data-lucide="switch-camera" class="w-5 h-5"></i>
+          </button>
+          <button id="hangupCallBtn" type="button" aria-label="วางสาย"
+            class="w-14 h-14 rounded-full bg-rose-500 hover:bg-rose-600 text-white shadow-lg flex items-center justify-center transition-transform active:scale-95">
+            <i data-lucide="phone-off" class="w-6 h-6"></i>
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -853,6 +878,11 @@
             class="hidden px-2.5 h-8 rounded-full bg-emerald-100 hover:bg-emerald-200 border border-emerald-200 text-emerald-700 text-xs font-bold inline-flex items-center gap-1 transition-colors">
             <i data-lucide="phone" class="w-3.5 h-3.5"></i>
             โทร
+          </button>
+          <button id="videoCallPeerBtn" type="button" aria-label="วิดีโอคอล"
+            class="hidden px-2.5 h-8 rounded-full bg-fuchsia-100 hover:bg-fuchsia-200 border border-fuchsia-200 text-fuchsia-700 text-xs font-bold inline-flex items-center gap-1 transition-colors">
+            <i data-lucide="video" class="w-3.5 h-3.5"></i>
+            วิดีโอ
           </button>
           <button id="closeChatModalBtn" type="button" aria-label="ปิดหน้าแชท"
             class="w-8 h-8 rounded-full bg-white hover:bg-purple-100 border border-purple-200 flex items-center justify-center text-slate-500 hover:text-purple-700 shrink-0 transition-colors">
@@ -2544,6 +2574,7 @@
       document.getElementById('chatRoomView').classList.add('hidden');
       document.getElementById('chatBackBtn').classList.add('hidden');
       document.getElementById('callPeerBtn').classList.add('hidden');
+      document.getElementById('videoCallPeerBtn').classList.add('hidden');
       document.getElementById('chatHeaderAvatar').classList.add('hidden');
       document.getElementById('chatHeaderTitle').textContent = '💬 แชทส่วนตัวกับเพื่อน';
       document.getElementById('chatHeaderSub').textContent = 'เลือกเพื่อนเพื่อเริ่มแชทแบบส่วนตัว';
@@ -2561,6 +2592,7 @@
       document.getElementById('chatRoomView').classList.remove('hidden');
       document.getElementById('chatBackBtn').classList.remove('hidden');
       document.getElementById('callPeerBtn').classList.remove('hidden');
+      document.getElementById('videoCallPeerBtn').classList.remove('hidden');
       const avaEl = document.getElementById('chatHeaderAvatar');
       if (peer.avatar) {
         avaEl.innerHTML = `<img src="${peer.avatar}" alt="${escapeHtml(peerNick)}" class="w-full h-full object-cover object-[50%_28%]" />`;
@@ -2696,7 +2728,7 @@
     });
     updateChatButtonsUI();
 
-    // === 1-on-1 Voice Calling (WebRTC + Firebase /wall/calls signaling) ===
+    // === 1-on-1 Voice & Video Calling (WebRTC + Firebase /wall/calls signaling) ===
     const ICE_CONFIG = {
       iceServers: [
         { urls: 'stun:stun.l.google.com:19302' },
@@ -2708,10 +2740,13 @@
     let activeCallId = null;
     let activeCallRole = null; // 'caller' | 'callee'
     let activeCallPeer = null;
+    let activeCallType = 'audio'; // 'audio' | 'video'
     let callSignalPollTimer = null;
     let callDurationTimer = null;
     let callStartMs = 0;
     let isMuted = false;
+    let isCamOff = false;
+    let currentFacingMode = 'user';
     let incomingCheckTimer = null;
     let addedCandidates = new Set();
 
@@ -2724,6 +2759,48 @@
       } else {
         wrap.textContent = (nick || '?').charAt(0);
       }
+    }
+
+    function applyCallLayout(callType, mode) {
+      const isVideo = callType === 'video';
+      const modal = document.getElementById('callModal');
+      const card = document.getElementById('callCard');
+      const remoteVid = document.getElementById('remoteCallVideo');
+      const localVid = document.getElementById('localCallVideo');
+      const gradTop = document.getElementById('videoCallGradientTop');
+      const gradBot = document.getElementById('videoCallGradientBot');
+      const infoSec = document.getElementById('callInfoSection');
+      const avatarWrap = document.getElementById('callAvatarWrap');
+      const controlsWrap = document.getElementById('callControlsWrap');
+
+      if (modal) modal.classList.toggle('p-0', isVideo);
+      if (modal) modal.classList.toggle('p-4', !isVideo);
+
+      if (card) {
+        if (isVideo) {
+          card.className = 'relative w-full h-full bg-slate-950 text-white flex flex-col justify-between px-4 pt-10 pb-10 text-center overflow-hidden';
+        } else {
+          card.className = 'relative w-full max-w-xs rounded-[32px] bg-gradient-to-b from-indigo-950 via-purple-950 to-slate-950 border border-white/15 shadow-2xl p-6 text-center text-white space-y-5 overflow-hidden';
+        }
+      }
+
+      if (remoteVid) remoteVid.classList.toggle('hidden', !isVideo);
+      if (localVid) localVid.classList.toggle('hidden', !isVideo || mode === 'incoming');
+      if (gradTop) gradTop.classList.toggle('hidden', !isVideo);
+      if (gradBot) gradBot.classList.toggle('hidden', !isVideo);
+      if (avatarWrap) avatarWrap.classList.toggle('hidden', isVideo && mode === 'active');
+      if (infoSec) infoSec.className = isVideo ? 'relative z-20 space-y-2' : 'relative z-20 space-y-3';
+      if (controlsWrap) controlsWrap.className = isVideo ? 'relative z-20 pb-2' : 'relative z-20 pt-2';
+
+      document.getElementById('callTypeIconPhone').classList.toggle('hidden', isVideo);
+      document.getElementById('callTypeIconVideo').classList.toggle('hidden', !isVideo);
+      document.getElementById('callTypeLabel').textContent = isVideo ? 'วิดีโอคอล' : 'โทรด้วยเสียง';
+
+      document.getElementById('acceptIconPhone').classList.toggle('hidden', isVideo);
+      document.getElementById('acceptIconVideo').classList.toggle('hidden', !isVideo);
+
+      document.getElementById('toggleCamBtn').classList.toggle('hidden', !isVideo);
+      document.getElementById('switchCamBtn').classList.toggle('hidden', !isVideo);
     }
 
     function startCallTimer() {
@@ -2751,16 +2828,30 @@
       if (timerEl) timerEl.classList.add('hidden');
     }
 
-    function showCallUI(mode, peerNick, statusMsg) {
+    function showCallUI(mode, peerNick, statusMsg, callType = activeCallType) {
       const modal = document.getElementById('callModal');
       if (!modal) return;
+      activeCallType = callType === 'video' ? 'video' : 'audio';
       setCallAvatar(peerNick);
+      applyCallLayout(activeCallType, mode);
       document.getElementById('callPeerName').textContent = peerNick;
       document.getElementById('callStatusText').textContent = statusMsg || '';
       document.getElementById('callIncomingBtns').classList.toggle('hidden', mode !== 'incoming');
       document.getElementById('callActiveBtns').classList.toggle('hidden', mode === 'incoming');
       modal.classList.remove('hidden');
       if (window.lucide) lucide.createIcons();
+    }
+
+    function attachLocalPreview(stream) {
+      const localVid = document.getElementById('localCallVideo');
+      if (!localVid) return;
+      if (activeCallType === 'video' && stream) {
+        localVid.srcObject = stream;
+        localVid.classList.toggle('-scale-x-100', currentFacingMode === 'user');
+        localVid.play().catch(() => {});
+      } else {
+        localVid.srcObject = null;
+      }
     }
 
     async function cleanupCall(deleteRemote = false) {
@@ -2780,6 +2871,10 @@
       }
       const remoteAudio = document.getElementById('remoteCallAudio');
       if (remoteAudio) remoteAudio.srcObject = null;
+      const remoteVid = document.getElementById('remoteCallVideo');
+      if (remoteVid) remoteVid.srcObject = null;
+      const localVid = document.getElementById('localCallVideo');
+      if (localVid) localVid.srcObject = null;
       if (deleteRemote && activeCallId) {
         try {
           await fetch(`${FIREBASE_DB_URL}/wall/calls/${encodeURIComponent(activeCallId)}.json`, { method: 'DELETE' });
@@ -2788,10 +2883,16 @@
       activeCallId = null;
       activeCallRole = null;
       activeCallPeer = null;
+      activeCallType = 'audio';
       isMuted = false;
+      isCamOff = false;
+      currentFacingMode = 'user';
       addedCandidates = new Set();
       document.getElementById('micIconOn').classList.remove('hidden');
       document.getElementById('micIconOff').classList.add('hidden');
+      document.getElementById('camIconOn').classList.remove('hidden');
+      document.getElementById('camIconOff').classList.add('hidden');
+      applyCallLayout('audio', 'outgoing');
       const modal = document.getElementById('callModal');
       if (modal) modal.classList.add('hidden');
     }
@@ -2799,10 +2900,22 @@
     function createPeerConnection(callId, myRole) {
       const pc = new RTCPeerConnection(ICE_CONFIG);
       pc.ontrack = (ev) => {
+        const stream = ev.streams && ev.streams[0];
+        if (!stream) return;
         const audio = document.getElementById('remoteCallAudio');
-        if (audio && ev.streams && ev.streams[0]) {
-          audio.srcObject = ev.streams[0];
+        if (audio) {
+          audio.srcObject = stream;
           audio.play().catch(() => {});
+        }
+        if (activeCallType === 'video') {
+          const remoteVid = document.getElementById('remoteCallVideo');
+          if (remoteVid) {
+            remoteVid.srcObject = stream;
+            remoteVid.classList.remove('hidden');
+            remoteVid.play().catch(() => {});
+            const avatarWrap = document.getElementById('callAvatarWrap');
+            if (avatarWrap) avatarWrap.classList.add('hidden');
+          }
         }
       };
       pc.onicecandidate = async (ev) => {
@@ -2818,10 +2931,10 @@
       };
       pc.onconnectionstatechange = () => {
         if (pc.connectionState === 'connected') {
-          document.getElementById('callStatusText').textContent = 'เชื่อมต่อเสียงแล้ว';
+          document.getElementById('callStatusText').textContent = activeCallType === 'video' ? 'เชื่อมต่อวิดีโอคอลแล้ว' : 'เชื่อมต่อเสียงแล้ว';
           startCallTimer();
         } else if (pc.connectionState === 'failed' || pc.connectionState === 'disconnected') {
-          showToast('สัญญาณเสียงหลุด ลองเปิดผ่าน Chrome หรือใช้ Wi-Fi นะครับ', true);
+          showToast('สัญญาณสายหลุด ลองเปิดผ่าน Chrome หรือใช้ Wi-Fi นะครับ', true);
           cleanupCall(true);
         }
       };
@@ -2839,26 +2952,34 @@
       }
     }
 
-    async function startVoiceCall(peerNick) {
+    async function startCall(peerNick, callType = 'audio') {
       if (!currentUser || currentUser === 'GUEST') {
         showToast('กรุณาเข้าสู่ระบบก่อนโทรนะครับ', true);
         return;
       }
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        showToast('เบราว์เซอร์นี้ไม่รองรับการใช้ไมโครโฟน กรุณาเปิดผ่าน Chrome หรือ Safari นะครับ', true);
+        showToast('เบราว์เซอร์นี้ไม่รองรับการใช้กล้องหรือไมโครโฟน กรุณาเปิดผ่าน Chrome หรือ Safari นะครับ', true);
         return;
       }
+      const isVideo = callType === 'video';
+      currentFacingMode = 'user';
+      isCamOff = false;
       try {
-        localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+        localStream = await navigator.mediaDevices.getUserMedia({
+          audio: true,
+          video: isVideo ? { facingMode: currentFacingMode, width: { ideal: 640 }, height: { ideal: 480 } } : false
+        });
       } catch (e) {
-        showToast('กรุณาอนุญาตการใช้ไมโครโฟนก่อนโทรนะครับ', true);
+        showToast(isVideo ? 'กรุณาอนุญาตการใช้กล้องและไมโครโฟนก่อนวิดีโอคอลนะครับ' : 'กรุณาอนุญาตการใช้ไมโครโฟนก่อนโทรนะครับ', true);
         return;
       }
       const roomKey = getChatRoomKey(currentUser, peerNick);
       activeCallId = `${roomKey}_${Date.now()}`;
       activeCallRole = 'caller';
       activeCallPeer = peerNick;
-      showCallUI('outgoing', peerNick, 'กำลังโทรออก...');
+      activeCallType = isVideo ? 'video' : 'audio';
+      showCallUI('outgoing', peerNick, isVideo ? 'กำลังวิดีโอคอล...' : 'กำลังโทรออก...', activeCallType);
+      attachLocalPreview(localStream);
 
       peerConn = createPeerConnection(activeCallId, 'caller');
       localStream.getTracks().forEach(t => peerConn.addTrack(t, localStream));
@@ -2869,6 +2990,7 @@
         id: activeCallId,
         caller: currentUser,
         callee: peerNick,
+        callType: activeCallType,
         status: 'ringing',
         ts: Date.now(),
         offer: { type: offer.type, sdp: offer.sdp }
@@ -2884,7 +3006,7 @@
           cleanupCall(false);
           return;
         }
-        postCallLogMessage(peerNick, 'call_start', 'เริ่มการโทรด้วยเสียงแล้ว');
+        postCallLogMessage(peerNick, 'call_start', isVideo ? 'เริ่มวิดีโอคอลแล้ว' : 'เริ่มการโทรด้วยเสียงแล้ว');
       } catch (e) {
         showToast('เชื่อมต่อเพื่อโทรไม่สำเร็จ', true);
         cleanupCall(false);
@@ -2903,7 +3025,7 @@
             return;
           }
           if (data.answer && peerConn && !peerConn.currentRemoteDescription) {
-            document.getElementById('callStatusText').textContent = 'กำลังเชื่อมต่อเสียง...';
+            document.getElementById('callStatusText').textContent = activeCallType === 'video' ? 'กำลังเชื่อมต่อวิดีโอ...' : 'กำลังเชื่อมต่อเสียง...';
             await peerConn.setRemoteDescription(new RTCSessionDescription(data.answer));
           }
           if (data.calleeCandidates) await addRemoteCandidates(data.calleeCandidates);
@@ -2911,20 +3033,31 @@
       }, 1500);
     }
 
+    function startVoiceCall(peerNick) {
+      return startCall(peerNick, 'audio');
+    }
+
     async function acceptIncomingCall() {
       if (typeof stopRingAlert === 'function') stopRingAlert();
       if (!activeCallId || activeCallRole !== 'callee') return;
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        showToast('เบราว์เซอร์นี้ไม่รองรับการใช้ไมโครโฟน กรุณาเปิดผ่าน Chrome หรือ Safari นะครับ', true);
+        showToast('เบราว์เซอร์นี้ไม่รองรับการใช้กล้องหรือไมโครโฟน กรุณาเปิดผ่าน Chrome หรือ Safari นะครับ', true);
         return;
       }
+      const isVideo = activeCallType === 'video';
+      currentFacingMode = 'user';
+      isCamOff = false;
       try {
-        localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+        localStream = await navigator.mediaDevices.getUserMedia({
+          audio: true,
+          video: isVideo ? { facingMode: currentFacingMode, width: { ideal: 640 }, height: { ideal: 480 } } : false
+        });
       } catch (e) {
-        showToast('กรุณาอนุญาตการใช้ไมโครโฟนเพื่อรับสายนะครับ', true);
+        showToast(isVideo ? 'กรุณาอนุญาตการใช้กล้องและไมโครโฟนเพื่อรับสายนะครับ' : 'กรุณาอนุญาตการใช้ไมโครโฟนเพื่อรับสายนะครับ', true);
         return;
       }
-      showCallUI('active', activeCallPeer, 'กำลังเชื่อมต่อเสียง...');
+      showCallUI('active', activeCallPeer, isVideo ? 'กำลังเชื่อมต่อวิดีโอ...' : 'กำลังเชื่อมต่อเสียง...', activeCallType);
+      attachLocalPreview(localStream);
       try {
         const r = await fetch(`${FIREBASE_DB_URL}/wall/calls/${encodeURIComponent(activeCallId)}.json`, { cache: 'no-store' });
         const data = await r.json();
@@ -2984,9 +3117,11 @@
             activeCallId = c.id;
             activeCallRole = 'callee';
             activeCallPeer = c.caller;
-            showCallUI('incoming', c.caller, 'มีสายเรียกเข้า...');
+            activeCallType = c.callType === 'video' ? 'video' : 'audio';
+            const isVideo = activeCallType === 'video';
+            showCallUI('incoming', c.caller, isVideo ? 'มีสายวิดีโอคอลเข้า...' : 'มีสายเรียกเข้า...', activeCallType);
             startRingAlert();
-            sendBrowserNotification('สายเรียกเข้า', `${c.caller} กำลังโทรด้วยเสียงหาคุณ`);
+            sendBrowserNotification(isVideo ? 'สายวิดีโอคอลเข้า' : 'สายเรียกเข้า', isVideo ? `${c.caller} กำลังวิดีโอคอลหาคุณ` : `${c.caller} กำลังโทรด้วยเสียงหาคุณ`);
             break;
           }
         }
@@ -2994,7 +3129,10 @@
     }
 
     document.getElementById('callPeerBtn').addEventListener('click', () => {
-      if (activeChatPeer) startVoiceCall(activeChatPeer);
+      if (activeChatPeer) startCall(activeChatPeer, 'audio');
+    });
+    document.getElementById('videoCallPeerBtn').addEventListener('click', () => {
+      if (activeChatPeer) startCall(activeChatPeer, 'video');
     });
     document.getElementById('acceptCallBtn').addEventListener('click', acceptIncomingCall);
     document.getElementById('rejectCallBtn').addEventListener('click', async () => {
@@ -3007,7 +3145,7 @@
           });
         } catch (e) {}
       }
-      if (activeCallPeer) postCallLogMessage(activeCallPeer, 'call_end', 'การโทรด้วยเสียงสิ้นสุดแล้ว');
+      if (activeCallPeer) postCallLogMessage(activeCallPeer, 'call_end', activeCallType === 'video' ? 'วิดีโอคอลสิ้นสุดแล้ว' : 'การโทรด้วยเสียงสิ้นสุดแล้ว');
       cleanupCall(false);
     });
     document.getElementById('hangupCallBtn').addEventListener('click', async () => {
@@ -3022,7 +3160,7 @@
       }
       if (activeCallPeer) {
         const dur = formatCallDurationSinceStart();
-        postCallLogMessage(activeCallPeer, 'call_end', 'การโทรด้วยเสียงสิ้นสุดแล้ว', dur);
+        postCallLogMessage(activeCallPeer, 'call_end', activeCallType === 'video' ? 'วิดีโอคอลสิ้นสุดแล้ว' : 'การโทรด้วยเสียงสิ้นสุดแล้ว', dur);
       }
       cleanupCall(true);
     });
@@ -3032,6 +3170,39 @@
       localStream.getAudioTracks().forEach(t => { t.enabled = !isMuted; });
       document.getElementById('micIconOn').classList.toggle('hidden', isMuted);
       document.getElementById('micIconOff').classList.toggle('hidden', !isMuted);
+    });
+    document.getElementById('toggleCamBtn').addEventListener('click', () => {
+      if (!localStream || activeCallType !== 'video') return;
+      isCamOff = !isCamOff;
+      localStream.getVideoTracks().forEach(t => { t.enabled = !isCamOff; });
+      document.getElementById('camIconOn').classList.toggle('hidden', isCamOff);
+      document.getElementById('camIconOff').classList.toggle('hidden', !isCamOff);
+      const localVid = document.getElementById('localCallVideo');
+      if (localVid) localVid.style.opacity = isCamOff ? '0.25' : '1';
+    });
+    document.getElementById('switchCamBtn').addEventListener('click', async () => {
+      if (!localStream || activeCallType !== 'video' || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+      const nextFacing = currentFacingMode === 'user' ? 'environment' : 'user';
+      try {
+        const newVidStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: nextFacing, width: { ideal: 640 }, height: { ideal: 480 } },
+          audio: false
+        });
+        const newTrack = newVidStream.getVideoTracks()[0];
+        if (!newTrack) return;
+        newTrack.enabled = !isCamOff;
+        const oldTracks = localStream.getVideoTracks();
+        oldTracks.forEach(t => { localStream.removeTrack(t); t.stop(); });
+        localStream.addTrack(newTrack);
+        if (peerConn) {
+          const sender = peerConn.getSenders().find(s => s.track && s.track.kind === 'video');
+          if (sender) await sender.replaceTrack(newTrack);
+        }
+        currentFacingMode = nextFacing;
+        attachLocalPreview(localStream);
+      } catch (e) {
+        showToast('ไม่สามารถสลับกล้องบนอุปกรณ์นี้ได้ครับ', true);
+      }
     });
 
     if (incomingCheckTimer) clearInterval(incomingCheckTimer);
