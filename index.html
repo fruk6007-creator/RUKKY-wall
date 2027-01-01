@@ -316,10 +316,16 @@
           class="hidden px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold transition-colors">
           แอดมิน
         </button>
+        <button id="openNotifBtn" type="button" aria-label="ตั้งค่าการแจ้งเตือน" title="เปิด-ปิดการแจ้งเตือน"
+          class="hidden relative w-8 h-8 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-700 flex items-center justify-center transition-colors">
+          <i data-lucide="bell" class="w-3.5 h-3.5" id="notifBellOnIcon"></i>
+          <i data-lucide="bell-off" class="w-3.5 h-3.5 hidden" id="notifBellOffIcon"></i>
+        </button>
         <button id="openChatBtn" type="button"
-          class="hidden px-3 py-1.5 rounded-xl bg-fuchsia-100 hover:bg-fuchsia-200 text-fuchsia-800 text-xs font-bold inline-flex items-center gap-1 transition-colors">
+          class="hidden relative px-3 py-1.5 rounded-xl bg-fuchsia-100 hover:bg-fuchsia-200 text-fuchsia-800 text-xs font-bold inline-flex items-center gap-1 transition-colors">
           <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
           แชท
+          <span id="chatUnreadDot" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-white"></span>
         </button>
         <button id="editMyProfileBtn" type="button"
           class="hidden px-3 py-1.5 rounded-xl bg-purple-100 hover:bg-purple-200 text-purple-800 text-xs font-bold transition-colors">
@@ -708,6 +714,66 @@
         <div class="space-y-2.5 border-t border-purple-100 pt-4">
           <h4 class="text-xs font-extrabold text-indigo-950">จัดการข้อความทักทาย</h4>
           <div id="adminCommentsList" class="space-y-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification Settings Modal -->
+  <div id="notifModal" class="hidden fixed inset-0 z-[65] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-[28px] bg-white border border-purple-100 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-purple-100 bg-gradient-to-r from-purple-50 via-pink-50 to-indigo-50 flex items-center justify-between gap-2">
+        <div>
+          <h3 class="text-sm font-extrabold text-indigo-950">🔔 ตั้งค่าการแจ้งเตือน</h3>
+          <p class="text-[11px] text-purple-600">เปิด-ปิดแยกแชทและสายโทรได้อิสระ</p>
+        </div>
+        <button id="closeNotifModalBtn" type="button" aria-label="ปิดหน้าตั้งค่าการแจ้งเตือน"
+          class="w-8 h-8 rounded-full bg-white hover:bg-purple-100 border border-purple-200 flex items-center justify-center text-slate-500 hover:text-purple-700 transition-colors">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <div class="text-sm font-bold text-indigo-950">💬 แจ้งเตือนแชทพิมพ์</div>
+            <div class="text-[11px] text-slate-500">เด้งแจ้งเมื่อมีข้อความหรือรูปใหม่</div>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer shrink-0">
+            <input id="toggleNotifChat" type="checkbox" class="sr-only peer" checked />
+            <div class="w-11 h-6 bg-slate-200 rounded-full peer peer-checked:bg-purple-600 transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-transform peer-checked:after:translate-x-5"></div>
+          </label>
+        </div>
+
+        <div class="flex items-center justify-between gap-3 pt-3 border-t border-purple-100">
+          <div>
+            <div class="text-sm font-bold text-indigo-950">📞 แจ้งเตือนสายโทรเข้า</div>
+            <div class="text-[11px] text-slate-500">เด้งหน้าต่างรับสายเมื่อเพื่อนโทรมา</div>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer shrink-0">
+            <input id="toggleNotifCall" type="checkbox" class="sr-only peer" checked />
+            <div class="w-11 h-6 bg-slate-200 rounded-full peer peer-checked:bg-emerald-500 transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-transform peer-checked:after:translate-x-5"></div>
+          </label>
+        </div>
+
+        <div class="flex items-center justify-between gap-3 pt-3 border-t border-purple-100">
+          <div>
+            <div class="text-sm font-bold text-indigo-950">🔊 เสียงและสั่น</div>
+            <div class="text-[11px] text-slate-500">ส่งเสียงติ๊ง/เสียงเรียกเข้าและสั่นมือถือ</div>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer shrink-0">
+            <input id="toggleNotifSound" type="checkbox" class="sr-only peer" checked />
+            <div class="w-11 h-6 bg-slate-200 rounded-full peer peer-checked:bg-fuchsia-500 transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-transform peer-checked:after:translate-x-5"></div>
+          </label>
+        </div>
+
+        <div class="pt-3 border-t border-purple-100 space-y-2">
+          <button id="requestBrowserNotifBtn" type="button"
+            class="pastel-btn w-full py-2.5 rounded-2xl text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-all">
+            <i data-lucide="bell-ring" class="w-3.5 h-3.5"></i>
+            เปิดการแจ้งเตือนของเบราว์เซอร์ / แอป
+          </button>
+          <p id="notifPermStatus" class="text-[11px] text-center text-slate-500"></p>
         </div>
       </div>
     </div>
@@ -2334,6 +2400,8 @@
       const featuredWrap = document.getElementById('chatWithFeaturedWrap');
       const isMember = Boolean(currentUser && currentUser !== 'GUEST');
       if (openBtn) openBtn.classList.toggle('hidden', !isMember);
+      const notifBtn = document.getElementById('openNotifBtn');
+      if (notifBtn) notifBtn.classList.toggle('hidden', !isMember);
       if (featuredWrap) {
         const showDirect = isMember && selectedNickname && selectedNickname !== currentUser && Boolean(users[selectedNickname]);
         featuredWrap.classList.toggle('hidden', !showDirect);
@@ -2486,6 +2554,7 @@
     function openChatRoom(peerNick) {
       if (!peerNick || peerNick === currentUser) return;
       activeChatPeer = peerNick;
+      if (typeof clearUnreadForPeer === 'function') clearUnreadForPeer(peerNick);
       chatMessagesCache = [];
       const peer = users[peerNick] || { nickname: peerNick };
       document.getElementById('chatListView').classList.add('hidden');
@@ -2695,6 +2764,7 @@
     }
 
     async function cleanupCall(deleteRemote = false) {
+      if (typeof stopRingAlert === 'function') stopRingAlert();
       if (callSignalPollTimer) {
         clearInterval(callSignalPollTimer);
         callSignalPollTimer = null;
@@ -2842,6 +2912,7 @@
     }
 
     async function acceptIncomingCall() {
+      if (typeof stopRingAlert === 'function') stopRingAlert();
       if (!activeCallId || activeCallRole !== 'callee') return;
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         showToast('เบราว์เซอร์นี้ไม่รองรับการใช้ไมโครโฟน กรุณาเปิดผ่าน Chrome หรือ Safari นะครับ', true);
@@ -2909,10 +2980,13 @@
         for (const c of Object.values(calls)) {
           if (!c || c.status !== 'ringing') continue;
           if (c.callee === currentUser && (now - (c.ts || 0)) < 60000) {
+            if (!notifPrefs.call) continue;
             activeCallId = c.id;
             activeCallRole = 'callee';
             activeCallPeer = c.caller;
             showCallUI('incoming', c.caller, 'มีสายเรียกเข้า...');
+            startRingAlert();
+            sendBrowserNotification('สายเรียกเข้า', `${c.caller} กำลังโทรด้วยเสียงหาคุณ`);
             break;
           }
         }
@@ -3085,6 +3159,216 @@
           : 'กดเมนู ⋮ มุมขวาบนของเบราว์เซอร์ → เลือก "เพิ่มลงในหน้าจอหลัก / ติดตั้งแอป"');
       });
     }
+
+    // === Notification Preferences & Alerts (Chat + Call) ===
+    const NOTIF_STORAGE_KEY = 'fw_notif_prefs_v1';
+    let notifPrefs = { chat: true, call: true, sound: true };
+    try {
+      const saved = JSON.parse(localStorage.getItem(NOTIF_STORAGE_KEY) || 'null');
+      if (saved && typeof saved === 'object') {
+        notifPrefs = {
+          chat: saved.chat !== false,
+          call: saved.call !== false,
+          sound: saved.sound !== false
+        };
+      }
+    } catch (e) {}
+
+    let lastSeenChatTs = {};
+    let chatBaselineReady = false;
+    let unreadPeers = new Set();
+    let ringIntervalTimer = null;
+    let audioCtx = null;
+
+    function saveNotifPrefs() {
+      try { localStorage.setItem(NOTIF_STORAGE_KEY, JSON.stringify(notifPrefs)); } catch (e) {}
+      updateNotifBellUI();
+    }
+
+    function updateNotifBellUI() {
+      const anyOn = notifPrefs.chat || notifPrefs.call;
+      const onIcon = document.getElementById('notifBellOnIcon');
+      const offIcon = document.getElementById('notifBellOffIcon');
+      if (onIcon) onIcon.classList.toggle('hidden', !anyOn);
+      if (offIcon) offIcon.classList.toggle('hidden', anyOn);
+      const tChat = document.getElementById('toggleNotifChat');
+      const tCall = document.getElementById('toggleNotifCall');
+      const tSound = document.getElementById('toggleNotifSound');
+      if (tChat) tChat.checked = notifPrefs.chat;
+      if (tCall) tCall.checked = notifPrefs.call;
+      if (tSound) tSound.checked = notifPrefs.sound;
+      updateNotifPermText();
+    }
+
+    function updateNotifPermText() {
+      const el = document.getElementById('notifPermStatus');
+      if (!el) return;
+      if (!('Notification' in window)) {
+        el.textContent = 'เบราว์เซอร์นี้รองรับการแจ้งเตือนแบบในแอปเท่านั้น';
+      } else if (Notification.permission === 'granted') {
+        el.textContent = 'เปิดสิทธิ์แจ้งเตือนของเบราว์เซอร์แล้ว';
+      } else if (Notification.permission === 'denied') {
+        el.textContent = 'สิทธิ์แจ้งเตือนถูกบล็อกไว้ (แก้ได้ที่การตั้งค่าเบราว์เซอร์)';
+      } else {
+        el.textContent = 'กดปุ่มด้านบนเพื่ออนุญาตเด้งแจ้งเตือนบนมือถือ';
+      }
+    }
+
+    function updateUnreadBadge() {
+      const dot = document.getElementById('chatUnreadDot');
+      if (dot) dot.classList.toggle('hidden', unreadPeers.size === 0);
+    }
+
+    function clearUnreadForPeer(peerNick) {
+      unreadPeers.delete(peerNick);
+      updateUnreadBadge();
+    }
+
+    function playTone(freq = 740, dur = 0.14) {
+      if (!notifPrefs.sound) return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function startRingAlert() {
+      stopRingAlert();
+      if (!notifPrefs.call) return;
+      const pulse = () => {
+        playTone(620, 0.28);
+        setTimeout(() => playTone(780, 0.28), 320);
+        if (notifPrefs.sound && navigator.vibrate) {
+          try { navigator.vibrate([260, 140, 260]); } catch (e) {}
+        }
+      };
+      pulse();
+      ringIntervalTimer = setInterval(pulse, 2200);
+    }
+
+    function stopRingAlert() {
+      if (ringIntervalTimer) {
+        clearInterval(ringIntervalTimer);
+        ringIntervalTimer = null;
+      }
+      if (navigator.vibrate) {
+        try { navigator.vibrate(0); } catch (e) {}
+      }
+    }
+
+    function sendBrowserNotification(title, body) {
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      try {
+        new Notification(title, {
+          body,
+          icon: './icon-192.png'
+        });
+      } catch (e) {}
+    }
+
+    // Check per-peer chat rooms for new incoming messages (compatible with existing Firebase Rules!)
+    async function checkIncomingChatMessages() {
+      if (!currentUser || currentUser === 'GUEST') return;
+      const peers = Object.keys(users).filter(n => n && n !== currentUser);
+      if (!peers.length) return;
+      const modalOpen = !document.getElementById('chatModal').classList.contains('hidden');
+      for (const peer of peers) {
+        const roomKey = getChatRoomKey(currentUser, peer);
+        try {
+          const res = await fetch(`${FIREBASE_DB_URL}/wall/chats/${roomKey}.json`, { cache: 'no-store' });
+          if (!res.ok) continue;
+          const data = await res.json();
+          if (!data || typeof data !== 'object') {
+            if (lastSeenChatTs[roomKey] === undefined) lastSeenChatTs[roomKey] = 0;
+            continue;
+          }
+          const list = Object.values(data).filter(Boolean);
+          const maxTs = list.reduce((mx, m) => Math.max(mx, m.ts || 0), 0);
+          if (!chatBaselineReady || lastSeenChatTs[roomKey] === undefined) {
+            lastSeenChatTs[roomKey] = maxTs;
+            continue;
+          }
+          const prevTs = lastSeenChatTs[roomKey];
+          if (maxTs > prevTs) {
+            lastSeenChatTs[roomKey] = maxTs;
+            const newest = list
+              .filter(m => (m.ts || 0) > prevTs && m.sender && m.sender !== currentUser)
+              .sort((a, b) => (b.ts || 0) - (a.ts || 0))[0];
+            if (newest && !(modalOpen && activeChatPeer === peer)) {
+              unreadPeers.add(peer);
+              updateUnreadBadge();
+              if (notifPrefs.chat) {
+                const preview = newest.kind === 'image' ? 'ส่งรูปภาพถึงคุณ' : (newest.text || 'ส่งข้อความถึงคุณ');
+                showToast(`💬 ${peer}: ${preview.slice(0, 48)}`);
+                playTone(880, 0.14);
+                if (notifPrefs.sound && navigator.vibrate) {
+                  try { navigator.vibrate([120, 60, 120]); } catch (e) {}
+                }
+                sendBrowserNotification(`ข้อความใหม่จาก ${peer}`, preview);
+              }
+            }
+          }
+        } catch (e) {}
+      }
+      chatBaselineReady = true;
+    }
+
+    // Wire Notification Modal controls
+    document.getElementById('openNotifBtn').addEventListener('click', () => {
+      updateNotifBellUI();
+      document.getElementById('notifModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    });
+    document.getElementById('closeNotifModalBtn').addEventListener('click', () => {
+      document.getElementById('notifModal').classList.add('hidden');
+    });
+    document.getElementById('notifModal').addEventListener('click', (e) => {
+      if (e.target.id === 'notifModal') document.getElementById('notifModal').classList.add('hidden');
+    });
+    document.getElementById('toggleNotifChat').addEventListener('change', (e) => {
+      notifPrefs.chat = e.target.checked;
+      saveNotifPrefs();
+      showToast(notifPrefs.chat ? 'เปิดแจ้งเตือนแชทพิมพ์แล้ว' : 'ปิดแจ้งเตือนแชทพิมพ์แล้ว');
+    });
+    document.getElementById('toggleNotifCall').addEventListener('change', (e) => {
+      notifPrefs.call = e.target.checked;
+      saveNotifPrefs();
+      showToast(notifPrefs.call ? 'เปิดแจ้งเตือนสายโทรเข้าแล้ว' : 'ปิดแจ้งเตือนสายโทรเข้าแล้ว');
+    });
+    document.getElementById('toggleNotifSound').addEventListener('change', (e) => {
+      notifPrefs.sound = e.target.checked;
+      saveNotifPrefs();
+      showToast(notifPrefs.sound ? 'เปิดเสียงและสั่นแจ้งเตือนแล้ว' : 'ปิดเสียงและสั่นแจ้งเตือนแล้ว');
+    });
+    document.getElementById('requestBrowserNotifBtn').addEventListener('click', async () => {
+      if (!('Notification' in window)) {
+        showToast('เบราว์เซอร์นี้ไม่รองรับการแจ้งเตือนนอกแอปครับ', true);
+        return;
+      }
+      try {
+        const perm = await Notification.requestPermission();
+        updateNotifPermText();
+        showToast(perm === 'granted' ? 'เปิดสิทธิ์แจ้งเตือนเรียบร้อยแล้วครับ!' : 'ไม่ได้รับอนุญาตให้เด้งแจ้งเตือน', perm !== 'granted');
+      } catch (e) {
+        showToast('ขออนุญาตแจ้งเตือนไม่สำเร็จ', true);
+      }
+    });
+
+    updateNotifBellUI();
+    setTimeout(checkIncomingChatMessages, 1800);
+    setInterval(checkIncomingChatMessages, 4500);
 </script>
 </body>
 </html>
