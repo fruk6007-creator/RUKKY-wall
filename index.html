@@ -743,7 +743,7 @@
   <!-- Full-Screen Reels Viewer Modal -->
   <div id="reelsModal" class="hidden fixed inset-0 z-[75] bg-black text-white flex flex-col">
     <!-- Floating Top Bar -->
-    <div class="absolute top-0 left-0 right-0 z-20 px-4 pt-4 pb-6 bg-gradient-to-b from-black/75 to-transparent flex items-center justify-between gap-2 pointer-events-none">
+    <div class="absolute top-0 left-0 right-0 z-20 px-4 pt-4 pb-6 bg-gradient-to-b from-black/90 via-black/60 to-transparent flex items-center justify-between gap-2 pointer-events-none">
       <div class="flex items-center gap-2 pointer-events-auto">
         <i data-lucide="clapperboard" class="w-5 h-5 text-fuchsia-400"></i>
         <span class="text-base font-extrabold tracking-tight drop-shadow">Reels</span>
@@ -3828,7 +3828,7 @@
       if (!url) return null;
       const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/i);
       if (ytMatch) {
-        return `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=0&loop=1&playlist=${ytMatch[1]}&playsinline=1&rel=0`;
+        return `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&mute=1&loop=1&playlist=${ytMatch[1]}&playsinline=1&rel=0&enablejsapi=1`;
       }
       const igMatch = url.match(/instagram\.com\/(?:reel|reels|p)\/([a-zA-Z0-9_-]+)/i);
       if (igMatch) {
@@ -3873,7 +3873,7 @@
         const mediaHtml = r.videoData
           ? `<video class="reel-video w-full h-full object-cover bg-black" src="${r.videoData}" loop playsinline webkit-playsinline ${reelsMuted ? 'muted' : ''} preload="metadata"></video>`
           : (ytEmbed
-            ? `<iframe class="reel-iframe w-full h-full bg-black" data-src="${ytEmbed}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`
+            ? `<iframe class="reel-iframe w-full h-full bg-black pt-14" data-src="${ytEmbed}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`
             : `<video class="reel-video w-full h-full object-cover bg-black" src="${escapeHtml(r.videoUrl || '')}" loop playsinline webkit-playsinline ${reelsMuted ? 'muted' : ''} preload="metadata"></video>`);
 
         return `
@@ -3902,7 +3902,7 @@
                 <span class="text-[11px] font-bold">${likeCount}</span>
               </button>
 
-              ${!ytEmbed ? `
+              ${true ? `
               <button type="button" class="reel-mute-btn flex flex-col items-center gap-1 text-white drop-shadow">
                 <div class="w-11 h-11 rounded-full bg-black/45 backdrop-blur-sm border border-white/25 flex items-center justify-center">
                   <i data-lucide="${reelsMuted ? 'volume-x' : 'volume-2'}" class="w-5 h-5"></i>
@@ -3950,7 +3950,7 @@
             }
           }
         });
-      }, { root: feed, threshold: 0.65 });
+      }, { root: feed, threshold: 0.6 });
       feed.querySelectorAll('.reel-slide').forEach(slide => reelObserver.observe(slide));
     }
 
@@ -4046,6 +4046,13 @@
       if (muteBtn) {
         reelsMuted = !reelsMuted;
         document.querySelectorAll('#reelsFeed video.reel-video').forEach(v => { v.muted = reelsMuted; });
+        document.querySelectorAll('#reelsFeed iframe.reel-iframe').forEach(f => {
+          try {
+            if (f.contentWindow) {
+              f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: reelsMuted ? 'mute' : 'unMute', args: [] }), '*');
+            }
+          } catch (err) {}
+        });
         document.querySelectorAll('#reelsFeed .reel-mute-btn').forEach(b => {
           b.innerHTML = `<div class="w-11 h-11 rounded-full bg-black/45 backdrop-blur-sm border border-white/25 flex items-center justify-center"><i data-lucide="${reelsMuted ? 'volume-x' : 'volume-2'}" class="w-5 h-5"></i></div><span class="text-[10px] font-bold">${reelsMuted ? 'ปิดเสียง' : 'เปิดเสียง'}</span>`;
         });
