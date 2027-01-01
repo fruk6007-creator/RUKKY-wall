@@ -742,34 +742,35 @@
 
   <!-- Full-Screen Reels Viewer Modal -->
   <div id="reelsModal" class="hidden fixed inset-0 z-[75] bg-black text-white flex flex-col">
-    <!-- Floating Top Bar -->
-    <div class="absolute top-0 left-0 right-0 z-20 px-4 pt-4 pb-6 bg-gradient-to-b from-black/90 via-black/60 to-transparent flex items-center justify-between gap-2 pointer-events-none">
-      <div class="flex items-center gap-2 pointer-events-auto">
-        <i data-lucide="clapperboard" class="w-5 h-5 text-fuchsia-400"></i>
-        <span class="text-base font-extrabold tracking-tight drop-shadow">Reels</span>
+    <!-- Solid Non-Overlapping Header & Category Bar -->
+    <div class="shrink-0 bg-black border-b border-white/10 z-20 px-3 pt-3 pb-2.5 space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <i data-lucide="clapperboard" class="w-5 h-5 text-fuchsia-400"></i>
+          <span class="text-base font-extrabold tracking-tight">Reels</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="shuffleReelsBtn" type="button" title="สุ่มลำดับคลิปใหม่"
+            class="px-2.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold inline-flex items-center gap-1">
+            <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>
+            สุ่ม
+          </button>
+          <button id="openPostReelBtn" type="button"
+            class="hidden px-3 py-1.5 rounded-full bg-gradient-to-r from-fuchsia-500 to-purple-600 text-white text-xs font-bold inline-flex items-center gap-1 shadow-lg">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            ลงคลิป
+          </button>
+          <button id="closeReelsBtn" type="button" aria-label="ปิดหน้า Reels"
+            class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white flex items-center justify-center">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
       </div>
-      <div class="flex items-center gap-1.5 pointer-events-auto">
-        <button id="shuffleReelsBtn" type="button" title="สุ่มลำดับคลิปใหม่"
-          class="px-2.5 py-1.5 rounded-full bg-black/50 hover:bg-black/70 border border-white/25 text-white text-xs font-bold inline-flex items-center gap-1">
-          <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>
-          สุ่ม
-        </button>
-        <button id="openPostReelBtn" type="button"
-          class="hidden px-3 py-1.5 rounded-full bg-gradient-to-r from-fuchsia-500 to-purple-600 text-white text-xs font-bold inline-flex items-center gap-1 shadow-lg">
-          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-          ลงคลิป
-        </button>
-        <button id="closeReelsBtn" type="button" aria-label="ปิดหน้า Reels"
-          class="w-9 h-9 rounded-full bg-black/50 hover:bg-black/70 border border-white/25 text-white flex items-center justify-center">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
+      <div id="reelsCategoryBar" class="flex items-center gap-1.5 overflow-x-auto pb-0.5"></div>
     </div>
-    <!-- Category Filter Strip -->
-    <div id="reelsCategoryBar" class="absolute top-14 left-0 right-0 z-20 px-3 flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
 
-    <!-- Snap-Scrolling Vertical Feed -->
-    <div id="reelsFeed" class="reels-snap-container flex-1 w-full h-full"></div>
+    <!-- Snap-Scrolling Vertical Feed (below header, zero overlap!) -->
+    <div id="reelsFeed" class="reels-snap-container flex-1 min-h-0 w-full"></div>
   </div>
 
   <!-- Post New Reel Modal -->
@@ -3828,7 +3829,7 @@
       if (!url) return null;
       const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/i);
       if (ytMatch) {
-        return `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&mute=1&loop=1&playlist=${ytMatch[1]}&playsinline=1&rel=0&enablejsapi=1`;
+        return `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&mute=${reelsMuted ? 1 : 0}&loop=1&playlist=${ytMatch[1]}&playsinline=1&rel=0&enablejsapi=1`;
       }
       const igMatch = url.match(/instagram\.com\/(?:reel|reels|p)\/([a-zA-Z0-9_-]+)/i);
       if (igMatch) {
@@ -3873,7 +3874,7 @@
         const mediaHtml = r.videoData
           ? `<video class="reel-video w-full h-full object-cover bg-black" src="${r.videoData}" loop playsinline webkit-playsinline ${reelsMuted ? 'muted' : ''} preload="metadata"></video>`
           : (ytEmbed
-            ? `<iframe class="reel-iframe w-full h-full bg-black pt-14" data-src="${ytEmbed}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`
+            ? `<iframe class="reel-iframe w-full h-full bg-black" data-src="${ytEmbed}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`
             : `<video class="reel-video w-full h-full object-cover bg-black" src="${escapeHtml(r.videoUrl || '')}" loop playsinline webkit-playsinline ${reelsMuted ? 'muted' : ''} preload="metadata"></video>`);
 
         return `
@@ -3881,7 +3882,7 @@
             ${mediaHtml}
 
             <!-- Bottom Gradient Info -->
-            <div class="pointer-events-none absolute inset-x-0 bottom-0 p-4 pr-20 pb-8 bg-gradient-to-t from-black/80 via-black/35 to-transparent space-y-2">
+            <div class="pointer-events-none absolute inset-x-0 bottom-11 p-4 pr-20 pb-3 bg-gradient-to-t from-black/75 via-black/25 to-transparent space-y-2">
               <div class="flex items-center gap-2.5">
                 ${ava}
                 <div>
@@ -3941,7 +3942,8 @@
               vid.play().catch(() => {});
             }
             if (ifr && !ifr.getAttribute('src') && ifr.dataset.src) {
-              ifr.setAttribute('src', ifr.dataset.src);
+              const targetUrl = ifr.dataset.src.replace(/([?&]mute=)[01]/, '$1' + (reelsMuted ? '1' : '0'));
+              ifr.setAttribute('src', targetUrl);
             }
           } else {
             if (vid) vid.pause();
@@ -4047,9 +4049,16 @@
         reelsMuted = !reelsMuted;
         document.querySelectorAll('#reelsFeed video.reel-video').forEach(v => { v.muted = reelsMuted; });
         document.querySelectorAll('#reelsFeed iframe.reel-iframe').forEach(f => {
+          if (f.dataset.src) {
+            f.dataset.src = f.dataset.src.replace(/([?&]mute=)[01]/, '$1' + (reelsMuted ? '1' : '0'));
+          }
           try {
             if (f.contentWindow) {
               f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: reelsMuted ? 'mute' : 'unMute', args: [] }), '*');
+              if (!reelsMuted) {
+                f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'setVolume', args: [100] }), '*');
+                f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: [] }), '*');
+              }
             }
           } catch (err) {}
         });
