@@ -1010,17 +1010,10 @@
 
     const DEVICE_OWNER_KEY = 'fw_device_owner_v1';
 
-    function getDeviceOwner() {
-      try { return localStorage.getItem(DEVICE_OWNER_KEY) || ''; } catch (e) { return ''; }
+    function getDeviceOwner() { try { localStorage.removeItem(DEVICE_OWNER_KEY); } catch (e) {} return ''; } catch (e) { return ''; }
     }
 
-    function setDeviceOwner(nick) {
-      try {
-        if (!localStorage.getItem(DEVICE_OWNER_KEY) && nick) {
-          localStorage.setItem(DEVICE_OWNER_KEY, nick);
-        }
-      } catch (e) {}
-    }
+    function setDeviceOwner(nick) { /* unrestricted */ }
 
     function safeKey(nick) {
       const b64 = btoa(unescape(encodeURIComponent(nick.trim())));
@@ -2610,14 +2603,14 @@
 
     // Hook into UI refreshes
     const _origRenderFeaturedForChat = renderFeatured;
-    renderFeatured = function() {
-      _origRenderFeaturedForChat();
+    renderFeatured = function(...args) {
+      _origRenderFeaturedForChat.apply(this, args);
       updateChatButtonsUI();
     };
     const _origUpdateAuthUIForChat = typeof renderAuthUI === 'function' ? renderAuthUI : null;
     if (_origUpdateAuthUIForChat) {
-      renderAuthUI = function() {
-        _origUpdateAuthUIForChat();
+      renderAuthUI = function(...args) {
+        _origUpdateAuthUIForChat.apply(this, args);
         updateChatButtonsUI();
       };
     }
