@@ -1010,7 +1010,9 @@
 
     const DEVICE_OWNER_KEY = 'fw_device_owner_v1';
 
-    function getDeviceOwner() { try { localStorage.removeItem(DEVICE_OWNER_KEY); } catch (e) {} return ''; } catch (e) { return ''; }
+    function getDeviceOwner() {
+      try { localStorage.removeItem(DEVICE_OWNER_KEY); } catch (e) {}
+      return '';
     }
 
     function setDeviceOwner(nick) { /* unrestricted */ }
