@@ -1,13 +1,13 @@
 {
-  "name": "ผนังเพื่อน & แนะนำตัว",
-  "short_name": "ผนังเพื่อน",
-  "description": "ผนังเพื่อน แนะนำตัว แชทส่วนตัว และโทรด้วยเสียง",
+  "name": "RUKKY Club",
+  "short_name": "RUKKY Club",
+  "description": "RUKKY Club — ผนังเพื่อน แนะนำตัว แชทส่วนตัว และโทรด้วยเสียง",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#fcfaff",
-  "theme_color": "#a855f7",
+  "background_color": "#0b0714",
+  "theme_color": "#9333ea",
   "icons": [
     {
       "src": "./icon-192.png",
