@@ -77,6 +77,7 @@
     body[data-bg-mode="image"] #shareSection h3,
     body[data-bg-mode="image"] #shareSection p,
     body[data-bg-mode="image"] #profileMusicWrap > div:first-child,
+    body[data-bg-mode="image"] #sessionLabel,
     body[data-bg-mode="image"] #topUserLabel {
       color: #ffffff !important;
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85), 0 0 10px rgba(0, 0, 0, 0.55);
@@ -308,6 +309,11 @@
           class="hidden px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold transition-colors">
           แอดมิน
         </button>
+        <button id="openChatBtn" type="button"
+          class="hidden px-3 py-1.5 rounded-xl bg-fuchsia-100 hover:bg-fuchsia-200 text-fuchsia-800 text-xs font-bold inline-flex items-center gap-1 transition-colors">
+          <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+          แชท
+        </button>
         <button id="editMyProfileBtn" type="button"
           class="hidden px-3 py-1.5 rounded-xl bg-purple-100 hover:bg-purple-200 text-purple-800 text-xs font-bold transition-colors">
           แก้ไขโปรไฟล์
@@ -373,6 +379,14 @@
           class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-purple-100 hover:bg-purple-200 text-purple-800 text-xs font-bold transition-colors">
           <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
           แก้ไขข้อมูล &amp; รูปโปรไฟล์ของฉัน
+        </button>
+      </div>
+
+      <div id="chatWithFeaturedWrap" class="hidden pt-1">
+        <button id="chatWithFeaturedBtn" type="button"
+          class="pastel-btn inline-flex items-center gap-1.5 px-5 py-2 rounded-full text-white text-xs font-bold transition-all">
+          <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+          ทักแชทส่วนตัว
         </button>
       </div>
     </section>
@@ -683,6 +697,47 @@
           <h4 class="text-xs font-extrabold text-indigo-950">จัดการข้อความทักทาย</h4>
           <div id="adminCommentsList" class="space-y-2"></div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Private Chat Modal -->
+  <div id="chatModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="w-full max-w-md h-[82vh] max-h-[680px] rounded-[28px] bg-white border border-purple-100 shadow-2xl flex flex-col overflow-hidden">
+      <!-- Chat Header -->
+      <div class="px-4 py-3.5 border-b border-purple-100 bg-gradient-to-r from-purple-50 via-pink-50 to-indigo-50 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button id="chatBackBtn" type="button" aria-label="กลับหน้ารายชื่อเพื่อน"
+            class="hidden w-8 h-8 rounded-full bg-white hover:bg-purple-100 border border-purple-200 flex items-center justify-center text-purple-700 shrink-0 transition-colors">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          </button>
+          <div id="chatHeaderAvatar" class="hidden w-9 h-9 rounded-full overflow-hidden border border-purple-200 bg-purple-100 shrink-0 flex items-center justify-center text-purple-700 font-extrabold text-sm"></div>
+          <div class="min-w-0">
+            <h3 id="chatHeaderTitle" class="text-sm font-extrabold text-indigo-950 truncate">💬 แชทส่วนตัวกับเพื่อน</h3>
+            <p id="chatHeaderSub" class="text-[11px] text-purple-600 truncate">เลือกเพื่อนเพื่อเริ่มแชทแบบส่วนตัว</p>
+          </div>
+        </div>
+        <button id="closeChatModalBtn" type="button" aria-label="ปิดหน้าแชท"
+          class="w-8 h-8 rounded-full bg-white hover:bg-purple-100 border border-purple-200 flex items-center justify-center text-slate-500 hover:text-purple-700 shrink-0 transition-colors">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Friend List View -->
+      <div id="chatListView" class="flex-1 overflow-y-auto p-3 space-y-2 bg-purple-50/30"></div>
+
+      <!-- Conversation View -->
+      <div id="chatRoomView" class="hidden flex-1 flex flex-col min-h-0">
+        <div id="chatMessages" class="flex-1 overflow-y-auto p-3.5 space-y-2.5 bg-gradient-to-b from-purple-50/40 to-pink-50/30"></div>
+        <form id="chatSendForm" class="p-3 border-t border-purple-100 bg-white flex items-end gap-2 shrink-0" novalidate>
+          <input id="chatMessageInput" type="text" autocomplete="off" placeholder="พิมพ์ข้อความ..."
+            class="flex-1 px-4 py-2.5 rounded-2xl border border-purple-200 bg-purple-50/40 text-slate-900 placeholder:text-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400/50 focus:bg-white transition-all" />
+          <button type="submit"
+            class="pastel-btn px-4 py-2.5 rounded-2xl text-white text-xs font-bold inline-flex items-center gap-1 shrink-0 transition-all">
+            <i data-lucide="send" class="w-3.5 h-3.5"></i>
+            ส่ง
+          </button>
+        </form>
       </div>
     </div>
   </div>
@@ -2185,6 +2240,280 @@
     pullFromCloud();
     if (syncInterval) clearInterval(syncInterval);
     syncInterval = setInterval(pullFromCloud, 3500);
-  </script>
+  
+    // === Private Friend Chat (Firebase Realtime Database /wall/chats) ===
+    let activeChatPeer = null;
+    let chatPollTimer = null;
+    let chatMessagesCache = [];
+    let chatLoading = false;
+
+    function getChatRoomKey(a, b) {
+      const pair = [safeKey(a), safeKey(b)].sort();
+      return `${pair[0]}__${pair[1]}`;
+    }
+
+    function updateChatButtonsUI() {
+      const openBtn = document.getElementById('openChatBtn');
+      const featuredWrap = document.getElementById('chatWithFeaturedWrap');
+      const isMember = Boolean(currentUser && currentUser !== 'GUEST');
+      if (openBtn) openBtn.classList.toggle('hidden', !isMember);
+      if (featuredWrap) {
+        const showDirect = isMember && selectedNickname && selectedNickname !== currentUser && Boolean(users[selectedNickname]);
+        featuredWrap.classList.toggle('hidden', !showDirect);
+      }
+    }
+
+    function renderChatFriendList() {
+      const listEl = document.getElementById('chatListView');
+      if (!listEl) return;
+      const peers = Object.values(users).filter(u => u && u.nickname && u.nickname !== currentUser);
+      if (!peers.length) {
+        listEl.innerHTML = `<div class="p-6 text-center text-xs text-slate-500">ยังไม่มีเพื่อนคนอื่นบนผนัง แชร์ลิงก์ให้เพื่อนเข้ามาสมัครก่อนได้เลยครับ</div>`;
+        return;
+      }
+      listEl.innerHTML = peers.map(p => {
+        const ava = p.avatar
+          ? `<img src="${p.avatar}" alt="${escapeHtml(p.nickname)}" class="w-11 h-11 rounded-full object-cover object-[50%_28%] border border-purple-200 bg-white shrink-0" />`
+          : `<div class="w-11 h-11 rounded-full bg-gradient-to-br from-purple-200 to-pink-200 text-purple-700 font-extrabold text-base flex items-center justify-center shrink-0">${escapeHtml(p.nickname.charAt(0))}</div>`;
+        return `
+          <button type="button" data-chat-peer="${escapeHtml(p.nickname)}"
+            class="chat-peer-btn w-full flex items-center gap-3 p-3 rounded-2xl bg-white hover:bg-purple-50 border border-purple-100 shadow-sm text-left transition-colors">
+            ${ava}
+            <div class="min-w-0 flex-1">
+              <div class="text-sm font-extrabold text-indigo-950 truncate">${escapeHtml(p.nickname)}</div>
+              <div class="text-[11px] text-purple-600 truncate">${escapeHtml(p.role || 'สมาชิกผนังเพื่อน')}</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-fuchsia-50 text-fuchsia-700 text-[11px] font-bold shrink-0">แชท</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderChatMessages() {
+      const box = document.getElementById('chatMessages');
+      if (!box) return;
+      if (!chatMessagesCache.length) {
+        box.innerHTML = `<div class="h-full flex flex-col items-center justify-center text-center p-6 text-slate-400 text-xs space-y-1">
+          <p class="font-bold text-purple-500">ยังไม่มีข้อความ</p>
+          <p>พิมพ์ทักทาย ${escapeHtml(activeChatPeer || '')} ได้เลยครับ</p>
+        </div>`;
+        return;
+      }
+      const isNearBottom = (box.scrollHeight - box.scrollTop - box.clientHeight) < 80;
+      const isAdmin = currentUser === 'ฟารุก';
+      box.innerHTML = chatMessagesCache.map(m => {
+        const isMine = m.sender === currentUser;
+        const canDel = isMine || isAdmin;
+        const delBtn = canDel
+          ? `<button type="button" data-del-chat-id="${escapeHtml(m.id)}" title="ลบข้อความ" class="del-chat-btn opacity-60 hover:opacity-100 text-[10px] ${isMine ? 'text-white/90' : 'text-rose-500'} ml-1.5">✕</button>`
+          : '';
+        return `
+          <div class="flex ${isMine ? 'justify-end' : 'justify-start'}">
+            <div class="max-w-[82%] rounded-2xl px-3.5 py-2 shadow-sm ${isMine ? 'pastel-btn text-white rounded-br-md' : 'bg-white border border-purple-100 text-slate-800 rounded-bl-md'}">
+              <div class="text-xs sm:text-sm leading-relaxed break-words">${linkifyHtml(m.text || '')}</div>
+              <div class="mt-1 flex items-center justify-end text-[10px] ${isMine ? 'text-white/80' : 'text-slate-400'}">
+                <span>${escapeHtml(m.time || '')}</span>
+                ${delBtn}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      if (isNearBottom) box.scrollTop = box.scrollHeight;
+    }
+
+    async function fetchChatRoomMessages(scrollBottom = false) {
+      if (!activeChatPeer || !currentUser || currentUser === 'GUEST' || chatLoading) return;
+      chatLoading = true;
+      const roomKey = getChatRoomKey(currentUser, activeChatPeer);
+      try {
+        const res = await fetch(`${FIREBASE_DB_URL}/wall/chats/${roomKey}.json`, { cache: 'no-store' });
+        if (!res.ok) {
+          const box = document.getElementById('chatMessages');
+          if (box && (res.status === 401 || res.status === 403)) {
+            box.innerHTML = `<div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-xs text-center space-y-1">
+              <p class="font-bold">ยังไม่ได้เปิดสิทธิ์ห้องแชทใน Firebase Rules</p>
+              <p>ให้เจ้าของผนังเพิ่มกติกา <code class="font-mono">chats</code> ใน Firebase แล้วกด Publish ก่อนนะครับ</p>
+            </div>`;
+          }
+          chatLoading = false;
+          return;
+        }
+        const data = await res.json();
+        const nextList = data && typeof data === 'object'
+          ? Object.values(data).filter(Boolean).sort((a, b) => (a.ts || 0) - (b.ts || 0))
+          : [];
+        const prevLen = chatMessagesCache.length;
+        const changed = JSON.stringify(nextList) !== JSON.stringify(chatMessagesCache);
+        chatMessagesCache = nextList;
+        if (changed || scrollBottom || nextList.length === 0) {
+          renderChatMessages();
+          if (scrollBottom || nextList.length > prevLen) {
+            const box = document.getElementById('chatMessages');
+            if (box) box.scrollTop = box.scrollHeight;
+          }
+        }
+      } catch (e) {
+        // ignore transient errors
+      }
+      chatLoading = false;
+    }
+
+    function openChatListView() {
+      activeChatPeer = null;
+      chatMessagesCache = [];
+      document.getElementById('chatListView').classList.remove('hidden');
+      document.getElementById('chatRoomView').classList.add('hidden');
+      document.getElementById('chatBackBtn').classList.add('hidden');
+      document.getElementById('chatHeaderAvatar').classList.add('hidden');
+      document.getElementById('chatHeaderTitle').textContent = '💬 แชทส่วนตัวกับเพื่อน';
+      document.getElementById('chatHeaderSub').textContent = 'เลือกเพื่อนเพื่อเริ่มแชทแบบส่วนตัว';
+      renderChatFriendList();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openChatRoom(peerNick) {
+      if (!peerNick || peerNick === currentUser) return;
+      activeChatPeer = peerNick;
+      chatMessagesCache = [];
+      const peer = users[peerNick] || { nickname: peerNick };
+      document.getElementById('chatListView').classList.add('hidden');
+      document.getElementById('chatRoomView').classList.remove('hidden');
+      document.getElementById('chatBackBtn').classList.remove('hidden');
+      const avaEl = document.getElementById('chatHeaderAvatar');
+      if (peer.avatar) {
+        avaEl.innerHTML = `<img src="${peer.avatar}" alt="${escapeHtml(peerNick)}" class="w-full h-full object-cover object-[50%_28%]" />`;
+      } else {
+        avaEl.textContent = peerNick.charAt(0);
+      }
+      avaEl.classList.remove('hidden');
+      document.getElementById('chatHeaderTitle').textContent = peerNick;
+      document.getElementById('chatHeaderSub').textContent = peer.role || 'แชทส่วนตัว';
+      document.getElementById('chatMessages').innerHTML = `<div class="p-6 text-center text-xs text-slate-400">กำลังโหลดข้อความ...</div>`;
+      fetchChatRoomMessages(true);
+      if (window.lucide) lucide.createIcons();
+      setTimeout(() => {
+        const inp = document.getElementById('chatMessageInput');
+        if (inp) inp.focus();
+      }, 100);
+    }
+
+    function openChatModal(peerNick = null) {
+      if (!currentUser || currentUser === 'GUEST') {
+        showToast('กรุณาเข้าสู่ระบบก่อนใช้งานแชทส่วนตัวนะครับ', true);
+        return;
+      }
+      const modal = document.getElementById('chatModal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      if (peerNick && peerNick !== currentUser && users[peerNick]) {
+        openChatRoom(peerNick);
+      } else {
+        openChatListView();
+      }
+      if (chatPollTimer) clearInterval(chatPollTimer);
+      chatPollTimer = setInterval(() => {
+        if (activeChatPeer) fetchChatRoomMessages(false);
+      }, 2500);
+    }
+
+    function closeChatModal() {
+      const modal = document.getElementById('chatModal');
+      if (modal) modal.classList.add('hidden');
+      activeChatPeer = null;
+      if (chatPollTimer) {
+        clearInterval(chatPollTimer);
+        chatPollTimer = null;
+      }
+    }
+
+    // Hook into UI refreshes
+    const _origRenderFeaturedForChat = renderFeatured;
+    renderFeatured = function() {
+      _origRenderFeaturedForChat();
+      updateChatButtonsUI();
+    };
+    const _origUpdateAuthUIForChat = typeof renderAuthUI === 'function' ? renderAuthUI : null;
+    if (_origUpdateAuthUIForChat) {
+      renderAuthUI = function() {
+        _origUpdateAuthUIForChat();
+        updateChatButtonsUI();
+      };
+    }
+
+    // Wire Chat Event Listeners
+    document.getElementById('openChatBtn').addEventListener('click', () => openChatModal(null));
+    document.getElementById('chatWithFeaturedBtn').addEventListener('click', () => openChatModal(selectedNickname));
+    document.getElementById('closeChatModalBtn').addEventListener('click', closeChatModal);
+    document.getElementById('chatBackBtn').addEventListener('click', openChatListView);
+    document.getElementById('chatModal').addEventListener('click', (e) => {
+      if (e.target.id === 'chatModal') closeChatModal();
+    });
+    document.getElementById('chatListView').addEventListener('click', (e) => {
+      const btn = e.target.closest('.chat-peer-btn');
+      if (btn && btn.dataset.chatPeer) openChatRoom(btn.dataset.chatPeer);
+    });
+    document.getElementById('chatMessages').addEventListener('click', async (e) => {
+      const btn = e.target.closest('.del-chat-btn');
+      if (!btn || !activeChatPeer) return;
+      const msgId = btn.dataset.delChatId;
+      if (!msgId) return;
+      const roomKey = getChatRoomKey(currentUser, activeChatPeer);
+      try {
+        const res = await fetch(`${FIREBASE_DB_URL}/wall/chats/${roomKey}/${encodeURIComponent(msgId)}.json`, { method: 'DELETE' });
+        if (res.ok) {
+          chatMessagesCache = chatMessagesCache.filter(m => m.id !== msgId);
+          renderChatMessages();
+        } else {
+          showToast('ไม่สามารถลบข้อความได้', true);
+        }
+      } catch (err) {
+        showToast('เชื่อมต่อเพื่อลบข้อความไม่สำเร็จ', true);
+      }
+    });
+    document.getElementById('chatSendForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!activeChatPeer || !currentUser || currentUser === 'GUEST') return;
+      const input = document.getElementById('chatMessageInput');
+      const text = (input.value || '').trim();
+      if (!text) return;
+      if (text.length > 500) {
+        showToast('ข้อความยาวเกิน 500 ตัวอักษรครับ', true);
+        return;
+      }
+      const now = new Date();
+      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      const msg = {
+        id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        sender: currentUser,
+        receiver: activeChatPeer,
+        text,
+        time: timeStr,
+        ts: Date.now()
+      };
+      input.value = '';
+      const roomKey = getChatRoomKey(currentUser, activeChatPeer);
+      try {
+        const res = await fetch(`${FIREBASE_DB_URL}/wall/chats/${roomKey}/${encodeURIComponent(msg.id)}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(msg)
+        });
+        if (!res.ok) {
+          showToast(res.status === 401 || res.status === 403 ? 'ยังไม่ได้เปิดสิทธิ์ chats ใน Firebase Rules' : 'ส่งข้อความไม่สำเร็จ ลองใหม่อีกครั้งนะครับ', true);
+          input.value = text;
+          return;
+        }
+        chatMessagesCache.push(msg);
+        renderChatMessages();
+        const box = document.getElementById('chatMessages');
+        if (box) box.scrollTop = box.scrollHeight;
+      } catch (err) {
+        showToast('เชื่อมต่ออินเทอร์เน็ตไม่สำเร็จ', true);
+        input.value = text;
+      }
+    });
+    updateChatButtonsUI();
+</script>
 </body>
 </html>
