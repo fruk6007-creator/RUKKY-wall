@@ -5,6 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ผนังเพื่อน &amp; แนะนำตัว</title>
   <meta property="og:title" content="ผนังเพื่อน &amp; แนะนำตัว" />
+    <meta name="theme-color" content="#a855f7" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ผนังเพื่อน" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <meta property="og:description" content="เข้ามาสร้างโปรไฟล์ อัปโหลดรูป และแชร์สิ่งที่ชอบกันได้เลย" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script>
@@ -488,6 +495,11 @@
             แชร์ไปแชท
           </button>
         </div>
+        <button id="installPwaBtn" type="button"
+          class="w-full px-4 py-2.5 rounded-2xl border border-fuchsia-200 bg-fuchsia-50 hover:bg-fuchsia-100 text-fuchsia-800 text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          ติดตั้งเป็นแอปลงหน้าจอมือถือ
+        </button>
       </div>
       <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-slate-500">
         <span>ต้องการเก็บหรือส่งต่อทั้งไฟล์ข้อมูล?</span>
@@ -3045,6 +3057,34 @@
     document.getElementById('imgLightboxModal').addEventListener('click', (e) => {
       if (e.target.id === 'imgLightboxModal') document.getElementById('imgLightboxModal').classList.add('hidden');
     });
+
+    // === PWA Install & Service Worker ===
+    let deferredInstallPrompt = null;
+    if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+    const installBtnEl = document.getElementById('installPwaBtn');
+    if (installBtnEl) {
+      installBtnEl.addEventListener('click', async () => {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          const { outcome } = await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+          if (outcome === 'accepted') showToast('ติดตั้งแอปลงหน้าจอมือถือเรียบร้อยแล้วครับ!');
+          return;
+        }
+        const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+        showToast(isIOS
+          ? 'บน iPhone: กดปุ่มแชร์ด้านล่าง → เลือก "เพิ่มไปยังหน้าจอโฮม"'
+          : 'กดเมนู ⋮ มุมขวาบนของเบราว์เซอร์ → เลือก "เพิ่มลงในหน้าจอหลัก / ติดตั้งแอป"');
+      });
+    }
 </script>
 </body>
 </html>
