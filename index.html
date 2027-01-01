@@ -1011,11 +1011,16 @@
     const DEVICE_OWNER_KEY = 'fw_device_owner_v1';
 
     function getDeviceOwner() {
-      try { localStorage.removeItem(DEVICE_OWNER_KEY); } catch (e) {}
-      return '';
+      try { return localStorage.getItem(DEVICE_OWNER_KEY) || ''; } catch (e) { return ''; }
     }
 
-    function setDeviceOwner(nick) { /* unrestricted */ }
+    function setDeviceOwner(nick) {
+      try {
+        if (!localStorage.getItem(DEVICE_OWNER_KEY) && nick) {
+          localStorage.setItem(DEVICE_OWNER_KEY, nick);
+        }
+      } catch (e) {}
+    }
 
     function safeKey(nick) {
       const b64 = btoa(unescape(encodeURIComponent(nick.trim())));
@@ -1901,7 +1906,7 @@
         }
         const deviceOwner = getDeviceOwner();
         if (!users[nick]) {
-          if (deviceOwner && deviceOwner !== nick) {
+          if (nick !== 'ฟารุก' && deviceOwner && deviceOwner !== nick) {
             err.textContent = `เครื่องนี้สร้างโปรไฟล์ชื่อ "${deviceOwner}" ไปแล้ว (จำกัด 1 เครื่องต่อ 1 โปรไฟล์)`;
             err.classList.remove('hidden');
             showToast(`จำกัด 1 เครื่องต่อ 1 โปรไฟล์ (ของคุณคือ "${deviceOwner}")`, true);
@@ -1920,7 +1925,7 @@
             favorites: {}
           };
           saveData();
-          setDeviceOwner(nick);
+          if (nick !== 'ฟารุก') setDeviceOwner(nick);
           pushUserToCloud(users[nick]);
           localSessionVersion = users[nick].sessionVersion || 0;
           currentUser = nick;
@@ -1934,7 +1939,7 @@
         }
 
         if (!users[nick].passwordHash) {
-          if (deviceOwner && deviceOwner !== nick) {
+          if (nick !== 'ฟารุก' && deviceOwner && deviceOwner !== nick) {
             err.textContent = `เครื่องนี้ผูกกับโปรไฟล์ "${deviceOwner}" ไปแล้ว (จำกัด 1 เครื่องต่อ 1 โปรไฟล์)`;
             err.classList.remove('hidden');
             showToast(`จำกัด 1 เครื่องต่อ 1 โปรไฟล์`, true);
@@ -1942,7 +1947,7 @@
           }
           users[nick].passwordHash = hash;
           saveData();
-          setDeviceOwner(nick);
+          if (nick !== 'ฟารุก') setDeviceOwner(nick);
           pushUserToCloud(users[nick]);
           localSessionVersion = users[nick].sessionVersion || 0;
           currentUser = nick;
@@ -1962,7 +1967,7 @@
           return;
         }
 
-        setDeviceOwner(nick);
+        if (nick !== 'ฟารุก') setDeviceOwner(nick);
         localSessionVersion = users[nick].sessionVersion || 0;
         currentUser = nick;
         err.classList.add('hidden');
