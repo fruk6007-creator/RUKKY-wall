@@ -3180,28 +3180,103 @@
       const localVid = document.getElementById('localCallVideo');
       if (localVid) localVid.style.opacity = isCamOff ? '0.25' : '1';
     });
+    let isSwitchingCam = false;
     document.getElementById('switchCamBtn').addEventListener('click', async () => {
-      if (!localStream || activeCallType !== 'video' || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
-      const nextFacing = currentFacingMode === 'user' ? 'environment' : 'user';
+      if (isSwitchingCam || !localStream || activeCallType !== 'video' || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+      isSwitchingCam = true;
+      const btn = document.getElementById('switchCamBtn');
+      if (btn) btn.classList.add('opacity-50');
+      const prevFacing = currentFacingMode;
+      const nextFacing = prevFacing === 'user' ? 'environment' : 'user';
+
+      const oldTrack = localStream.getVideoTracks()[0] || null;
+      const oldSettings = (oldTrack && typeof oldTrack.getSettings === 'function') ? oldTrack.getSettings() : {};
+      const oldDeviceId = oldSettings.deviceId || '';
+
+      // Pick target camera deviceId if multiple cameras exist
+      let targetDeviceId = '';
       try {
-        const newVidStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: nextFacing, width: { ideal: 640 }, height: { ideal: 480 } },
-          audio: false
-        });
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const cams = devices.filter(d => d.kind === 'videoinput');
+        if (cams.length >= 2) {
+          const byLabel = cams.find(c => {
+            const lb = (c.label || '').toLowerCase();
+            if (nextFacing === 'environment') return /back|rear|environment|หลัง/.test(lb);
+            return /front|user|selfie|หน้า/.test(lb);
+          });
+          if (byLabel && byLabel.deviceId !== oldDeviceId) {
+            targetDeviceId = byLabel.deviceId;
+          } else {
+            const curIdx = cams.findIndex(c => c.deviceId === oldDeviceId);
+            const nextCam = cams[(curIdx + 1) % cams.length];
+            if (nextCam) targetDeviceId = nextCam.deviceId;
+          }
+        }
+      } catch (e) {}
+
+      // On Android, stop the old track FIRST so hardware releases the camera lock
+      localStream.getVideoTracks().forEach(t => {
+        localStream.removeTrack(t);
+        t.stop();
+      });
+      await new Promise(res => setTimeout(res, 180));
+
+      const tryConstraints = [];
+      if (targetDeviceId) {
+        tryConstraints.push({ video: { deviceId: { exact: targetDeviceId }, width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+        tryConstraints.push({ video: { deviceId: { exact: targetDeviceId } }, audio: false });
+      }
+      tryConstraints.push({ video: { facingMode: { exact: nextFacing }, width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+      tryConstraints.push({ video: { facingMode: { exact: nextFacing } }, audio: false });
+      tryConstraints.push({ video: { facingMode: nextFacing, width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+      tryConstraints.push({ video: { facingMode: prevFacing }, audio: false });
+      tryConstraints.push({ video: true, audio: false });
+
+      let newVidStream = null;
+      let switchedOk = false;
+      for (const c of tryConstraints) {
+        try {
+          newVidStream = await navigator.mediaDevices.getUserMedia(c);
+          if (newVidStream && newVidStream.getVideoTracks().length > 0) {
+            switchedOk = !(c.video && c.video.facingMode === prevFacing) && c.video !== true;
+            break;
+          }
+        } catch (e) {}
+      }
+
+      try {
+        if (!newVidStream) {
+          showToast('ไม่สามารถสลับกล้องบนอุปกรณ์นี้ได้ครับ', true);
+          return;
+        }
         const newTrack = newVidStream.getVideoTracks()[0];
-        if (!newTrack) return;
         newTrack.enabled = !isCamOff;
-        const oldTracks = localStream.getVideoTracks();
-        oldTracks.forEach(t => { localStream.removeTrack(t); t.stop(); });
         localStream.addTrack(newTrack);
         if (peerConn) {
-          const sender = peerConn.getSenders().find(s => s.track && s.track.kind === 'video');
-          if (sender) await sender.replaceTrack(newTrack);
+          const sender = peerConn.getSenders().find(s => (s.track && s.track.kind === 'video') || (!s.track && s.dtmf === null));
+          if (sender) {
+            await sender.replaceTrack(newTrack);
+          } else {
+            peerConn.addTrack(newTrack, localStream);
+          }
         }
-        currentFacingMode = nextFacing;
+        const ns = typeof newTrack.getSettings === 'function' ? newTrack.getSettings() : {};
+        if (ns.facingMode === 'user' || ns.facingMode === 'environment') {
+          currentFacingMode = ns.facingMode;
+        } else {
+          currentFacingMode = switchedOk ? nextFacing : prevFacing;
+        }
         attachLocalPreview(localStream);
+        if (switchedOk) {
+          showToast(currentFacingMode === 'environment' ? 'สลับเป็นกล้องหลังแล้ว' : 'สลับเป็นกล้องหน้าแล้ว');
+        } else {
+          showToast('อุปกรณ์นี้ไม่พบกล้องอีกด้านครับ', true);
+        }
       } catch (e) {
-        showToast('ไม่สามารถสลับกล้องบนอุปกรณ์นี้ได้ครับ', true);
+        showToast('สลับกล้องไม่สำเร็จ ลองกดใหม่อีกครั้งนะครับ', true);
+      } finally {
+        isSwitchingCam = false;
+        if (btn) btn.classList.remove('opacity-50');
       }
     });
 
