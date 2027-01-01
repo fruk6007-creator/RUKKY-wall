@@ -701,6 +701,50 @@
     </div>
   </div>
 
+  <!-- Voice Call Modal -->
+  <div id="callModal" class="hidden fixed inset-0 z-[60] bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-xs rounded-[32px] bg-gradient-to-b from-indigo-950 via-purple-950 to-slate-950 border border-white/15 shadow-2xl p-6 text-center text-white space-y-5">
+      <div class="space-y-1">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-[11px] font-semibold text-purple-200">
+          <i data-lucide="phone-call" class="w-3 h-3"></i>
+          โทรด้วยเสียง
+        </div>
+      </div>
+
+      <div id="callAvatarWrap" class="mx-auto w-24 h-24 rounded-full border-4 border-purple-400/50 bg-purple-800/60 overflow-hidden flex items-center justify-center text-3xl font-extrabold text-white shadow-lg"></div>
+
+      <div class="space-y-1">
+        <h3 id="callPeerName" class="text-xl font-extrabold tracking-tight">—</h3>
+        <p id="callStatusText" class="text-xs text-purple-200">กำลังโทรออก...</p>
+        <p id="callTimerText" class="hidden text-sm font-mono font-bold text-emerald-300 pt-0.5">00:00</p>
+      </div>
+
+      <div id="callIncomingBtns" class="hidden flex items-center justify-center gap-5 pt-2">
+        <button id="rejectCallBtn" type="button" aria-label="ปฏิเสธสาย"
+          class="w-14 h-14 rounded-full bg-rose-500 hover:bg-rose-600 text-white shadow-lg flex items-center justify-center transition-transform active:scale-95">
+          <i data-lucide="phone-off" class="w-6 h-6"></i>
+        </button>
+        <button id="acceptCallBtn" type="button" aria-label="รับสาย"
+          class="w-14 h-14 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white shadow-lg flex items-center justify-center transition-transform active:scale-95 animate-pulse">
+          <i data-lucide="phone" class="w-6 h-6"></i>
+        </button>
+      </div>
+
+      <div id="callActiveBtns" class="hidden flex items-center justify-center gap-5 pt-2">
+        <button id="toggleMuteBtn" type="button" aria-label="เปิดหรือปิดไมโครโฟน"
+          class="w-12 h-12 rounded-full bg-white/15 hover:bg-white/25 text-white border border-white/20 flex items-center justify-center transition-colors">
+          <i data-lucide="mic" class="w-5 h-5" id="micIconOn"></i>
+          <i data-lucide="mic-off" class="w-5 h-5 hidden" id="micIconOff"></i>
+        </button>
+        <button id="hangupCallBtn" type="button" aria-label="วางสาย"
+          class="w-14 h-14 rounded-full bg-rose-500 hover:bg-rose-600 text-white shadow-lg flex items-center justify-center transition-transform active:scale-95">
+          <i data-lucide="phone-off" class="w-6 h-6"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+  <audio id="remoteCallAudio" autoplay playsinline></audio>
+
   <!-- Private Chat Modal -->
   <div id="chatModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
     <div class="w-full max-w-md h-[82vh] max-h-[680px] rounded-[28px] bg-white border border-purple-100 shadow-2xl flex flex-col overflow-hidden">
@@ -717,10 +761,17 @@
             <p id="chatHeaderSub" class="text-[11px] text-purple-600 truncate">เลือกเพื่อนเพื่อเริ่มแชทแบบส่วนตัว</p>
           </div>
         </div>
-        <button id="closeChatModalBtn" type="button" aria-label="ปิดหน้าแชท"
-          class="w-8 h-8 rounded-full bg-white hover:bg-purple-100 border border-purple-200 flex items-center justify-center text-slate-500 hover:text-purple-700 shrink-0 transition-colors">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="callPeerBtn" type="button" aria-label="โทรด้วยเสียง"
+            class="hidden px-2.5 h-8 rounded-full bg-emerald-100 hover:bg-emerald-200 border border-emerald-200 text-emerald-700 text-xs font-bold inline-flex items-center gap-1 transition-colors">
+            <i data-lucide="phone" class="w-3.5 h-3.5"></i>
+            โทร
+          </button>
+          <button id="closeChatModalBtn" type="button" aria-label="ปิดหน้าแชท"
+            class="w-8 h-8 rounded-full bg-white hover:bg-purple-100 border border-purple-200 flex items-center justify-center text-slate-500 hover:text-purple-700 shrink-0 transition-colors">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
       </div>
 
       <!-- Friend List View -->
@@ -2365,6 +2416,7 @@
       document.getElementById('chatListView').classList.remove('hidden');
       document.getElementById('chatRoomView').classList.add('hidden');
       document.getElementById('chatBackBtn').classList.add('hidden');
+      document.getElementById('callPeerBtn').classList.add('hidden');
       document.getElementById('chatHeaderAvatar').classList.add('hidden');
       document.getElementById('chatHeaderTitle').textContent = '💬 แชทส่วนตัวกับเพื่อน';
       document.getElementById('chatHeaderSub').textContent = 'เลือกเพื่อนเพื่อเริ่มแชทแบบส่วนตัว';
@@ -2380,6 +2432,7 @@
       document.getElementById('chatListView').classList.add('hidden');
       document.getElementById('chatRoomView').classList.remove('hidden');
       document.getElementById('chatBackBtn').classList.remove('hidden');
+      document.getElementById('callPeerBtn').classList.remove('hidden');
       const avaEl = document.getElementById('chatHeaderAvatar');
       if (peer.avatar) {
         avaEl.innerHTML = `<img src="${peer.avatar}" alt="${escapeHtml(peerNick)}" class="w-full h-full object-cover object-[50%_28%]" />`;
@@ -2514,6 +2567,336 @@
       }
     });
     updateChatButtonsUI();
+
+    // === 1-on-1 Voice Calling (WebRTC + Firebase /wall/calls signaling) ===
+    const ICE_CONFIG = {
+      iceServers: [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun1.l.google.com:19302' }
+      ]
+    };
+    let peerConn = null;
+    let localStream = null;
+    let activeCallId = null;
+    let activeCallRole = null; // 'caller' | 'callee'
+    let activeCallPeer = null;
+    let callSignalPollTimer = null;
+    let callDurationTimer = null;
+    let callStartMs = 0;
+    let isMuted = false;
+    let incomingCheckTimer = null;
+    let addedCandidates = new Set();
+
+    function setCallAvatar(nick) {
+      const wrap = document.getElementById('callAvatarWrap');
+      if (!wrap) return;
+      const p = users[nick] || {};
+      if (p.avatar) {
+        wrap.innerHTML = `<img src="${p.avatar}" alt="${escapeHtml(nick)}" class="w-full h-full object-cover object-[50%_28%]" />`;
+      } else {
+        wrap.textContent = (nick || '?').charAt(0);
+      }
+    }
+
+    function startCallTimer() {
+      stopCallTimer();
+      callStartMs = Date.now();
+      const timerEl = document.getElementById('callTimerText');
+      if (timerEl) {
+        timerEl.classList.remove('hidden');
+        timerEl.textContent = '00:00';
+      }
+      callDurationTimer = setInterval(() => {
+        const secs = Math.floor((Date.now() - callStartMs) / 1000);
+        const m = String(Math.floor(secs / 60)).padStart(2, '0');
+        const s = String(secs % 60).padStart(2, '0');
+        if (timerEl) timerEl.textContent = `${m}:${s}`;
+      }, 1000);
+    }
+
+    function stopCallTimer() {
+      if (callDurationTimer) {
+        clearInterval(callDurationTimer);
+        callDurationTimer = null;
+      }
+      const timerEl = document.getElementById('callTimerText');
+      if (timerEl) timerEl.classList.add('hidden');
+    }
+
+    function showCallUI(mode, peerNick, statusMsg) {
+      const modal = document.getElementById('callModal');
+      if (!modal) return;
+      setCallAvatar(peerNick);
+      document.getElementById('callPeerName').textContent = peerNick;
+      document.getElementById('callStatusText').textContent = statusMsg || '';
+      document.getElementById('callIncomingBtns').classList.toggle('hidden', mode !== 'incoming');
+      document.getElementById('callActiveBtns').classList.toggle('hidden', mode === 'incoming');
+      modal.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    async function cleanupCall(deleteRemote = false) {
+      if (callSignalPollTimer) {
+        clearInterval(callSignalPollTimer);
+        callSignalPollTimer = null;
+      }
+      stopCallTimer();
+      if (peerConn) {
+        try { peerConn.close(); } catch (e) {}
+        peerConn = null;
+      }
+      if (localStream) {
+        localStream.getTracks().forEach(t => t.stop());
+        localStream = null;
+      }
+      const remoteAudio = document.getElementById('remoteCallAudio');
+      if (remoteAudio) remoteAudio.srcObject = null;
+      if (deleteRemote && activeCallId) {
+        try {
+          await fetch(`${FIREBASE_DB_URL}/wall/calls/${encodeURIComponent(activeCallId)}.json`, { method: 'DELETE' });
+        } catch (e) {}
+      }
+      activeCallId = null;
+      activeCallRole = null;
+      activeCallPeer = null;
+      isMuted = false;
+      addedCandidates = new Set();
+      document.getElementById('micIconOn').classList.remove('hidden');
+      document.getElementById('micIconOff').classList.add('hidden');
+      const modal = document.getElementById('callModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function createPeerConnection(callId, myRole) {
+      const pc = new RTCPeerConnection(ICE_CONFIG);
+      pc.ontrack = (ev) => {
+        const audio = document.getElementById('remoteCallAudio');
+        if (audio && ev.streams && ev.streams[0]) {
+          audio.srcObject = ev.streams[0];
+          audio.play().catch(() => {});
+        }
+      };
+      pc.onicecandidate = async (ev) => {
+        if (!ev.candidate) return;
+        const candKey = myRole === 'caller' ? 'callerCandidates' : 'calleeCandidates';
+        try {
+          await fetch(`${FIREBASE_DB_URL}/wall/calls/${encodeURIComponent(callId)}/${candKey}.json`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(ev.candidate.toJSON())
+          });
+        } catch (e) {}
+      };
+      pc.onconnectionstatechange = () => {
+        if (pc.connectionState === 'connected') {
+          document.getElementById('callStatusText').textContent = 'เชื่อมต่อเสียงแล้ว';
+          startCallTimer();
+        } else if (pc.connectionState === 'failed' || pc.connectionState === 'disconnected') {
+          showToast('สัญญาณเสียงหลุด ลองเปิดผ่าน Chrome หรือใช้ Wi-Fi นะครับ', true);
+          cleanupCall(true);
+        }
+      };
+      return pc;
+    }
+
+    async function addRemoteCandidates(candObj) {
+      if (!peerConn || !candObj || typeof candObj !== 'object') return;
+      for (const [k, c] of Object.entries(candObj)) {
+        if (addedCandidates.has(k) || !c) continue;
+        addedCandidates.add(k);
+        try {
+          await peerConn.addIceCandidate(new RTCIceCandidate(c));
+        } catch (e) {}
+      }
+    }
+
+    async function startVoiceCall(peerNick) {
+      if (!currentUser || currentUser === 'GUEST') {
+        showToast('กรุณาเข้าสู่ระบบก่อนโทรนะครับ', true);
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast('เบราว์เซอร์นี้ไม่รองรับการใช้ไมโครโฟน กรุณาเปิดผ่าน Chrome หรือ Safari นะครับ', true);
+        return;
+      }
+      try {
+        localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+      } catch (e) {
+        showToast('กรุณาอนุญาตการใช้ไมโครโฟนก่อนโทรนะครับ', true);
+        return;
+      }
+      const roomKey = getChatRoomKey(currentUser, peerNick);
+      activeCallId = `${roomKey}_${Date.now()}`;
+      activeCallRole = 'caller';
+      activeCallPeer = peerNick;
+      showCallUI('outgoing', peerNick, 'กำลังโทรออก...');
+
+      peerConn = createPeerConnection(activeCallId, 'caller');
+      localStream.getTracks().forEach(t => peerConn.addTrack(t, localStream));
+      const offer = await peerConn.createOffer();
+      await peerConn.setLocalDescription(offer);
+
+      const payload = {
+        id: activeCallId,
+        caller: currentUser,
+        callee: peerNick,
+        status: 'ringing',
+        ts: Date.now(),
+        offer: { type: offer.type, sdp: offer.sdp }
+      };
+      try {
+        const res = await fetch(`${FIREBASE_DB_URL}/wall/calls/${encodeURIComponent(activeCallId)}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) {
+          showToast(res.status === 401 || res.status === 403 ? 'ยังไม่ได้เปิดสิทธิ์ calls ใน Firebase Rules' : 'เริ่มโทรไม่สำเร็จ', true);
+          cleanupCall(false);
+          return;
+        }
+      } catch (e) {
+        showToast('เชื่อมต่อเพื่อโทรไม่สำเร็จ', true);
+        cleanupCall(false);
+        return;
+      }
+
+      callSignalPollTimer = setInterval(async () => {
+        if (!activeCallId) return;
+        try {
+          const r = await fetch(`${FIREBASE_DB_URL}/wall/calls/${encodeURIComponent(activeCallId)}.json`, { cache: 'no-store' });
+          if (!r.ok) return;
+          const data = await r.json();
+          if (!data || data.status === 'ended' || data.status === 'rejected') {
+            showToast(data && data.status === 'rejected' ? `${peerNick} ปฏิเสธสาย` : 'วางสายแล้ว');
+            cleanupCall(true);
+            return;
+          }
+          if (data.answer && peerConn && !peerConn.currentRemoteDescription) {
+            document.getElementById('callStatusText').textContent = 'กำลังเชื่อมต่อเสียง...';
+            await peerConn.setRemoteDescription(new RTCSessionDescription(data.answer));
+          }
+          if (data.calleeCandidates) await addRemoteCandidates(data.calleeCandidates);
+        } catch (e) {}
+      }, 1500);
+    }
+
+    async function acceptIncomingCall() {
+      if (!activeCallId || activeCallRole !== 'callee') return;
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast('เบราว์เซอร์นี้ไม่รองรับการใช้ไมโครโฟน กรุณาเปิดผ่าน Chrome หรือ Safari นะครับ', true);
+        return;
+      }
+      try {
+        localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+      } catch (e) {
+        showToast('กรุณาอนุญาตการใช้ไมโครโฟนเพื่อรับสายนะครับ', true);
+        return;
+      }
+      showCallUI('active', activeCallPeer, 'กำลังเชื่อมต่อเสียง...');
+      try {
+        const r = await fetch(`${FIREBASE_DB_URL}/wall/calls/${encodeURIComponent(activeCallId)}.json`, { cache: 'no-store' });
+        const data = await r.json();
+        if (!data || !data.offer) {
+          showToast('สายถูกยกเลิกแล้ว');
+          cleanupCall(false);
+          return;
+        }
+        peerConn = createPeerConnection(activeCallId, 'callee');
+        localStream.getTracks().forEach(t => peerConn.addTrack(t, localStream));
+        await peerConn.setRemoteDescription(new RTCSessionDescription(data.offer));
+        const answer = await peerConn.createAnswer();
+        await peerConn.setLocalDescription(answer);
+        await fetch(`${FIREBASE_DB_URL}/wall/calls/${encodeURIComponent(activeCallId)}.json`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            status: 'answered',
+            answer: { type: answer.type, sdp: answer.sdp }
+          })
+        });
+        if (data.callerCandidates) await addRemoteCandidates(data.callerCandidates);
+      } catch (e) {
+        showToast('รับสายไม่สำเร็จ', true);
+        cleanupCall(true);
+        return;
+      }
+
+      callSignalPollTimer = setInterval(async () => {
+        if (!activeCallId) return;
+        try {
+          const r = await fetch(`${FIREBASE_DB_URL}/wall/calls/${encodeURIComponent(activeCallId)}.json`, { cache: 'no-store' });
+          if (!r.ok) return;
+          const data = await r.json();
+          if (!data || data.status === 'ended') {
+            showToast('วางสายแล้ว');
+            cleanupCall(true);
+            return;
+          }
+          if (data.callerCandidates) await addRemoteCandidates(data.callerCandidates);
+        } catch (e) {}
+      }, 1500);
+    }
+
+    async function checkIncomingCalls() {
+      if (!currentUser || currentUser === 'GUEST' || activeCallId) return;
+      try {
+        const r = await fetch(`${FIREBASE_DB_URL}/wall/calls.json`, { cache: 'no-store' });
+        if (!r.ok) return;
+        const calls = await r.json();
+        if (!calls || typeof calls !== 'object') return;
+        const now = Date.now();
+        for (const c of Object.values(calls)) {
+          if (!c || c.status !== 'ringing') continue;
+          if (c.callee === currentUser && (now - (c.ts || 0)) < 60000) {
+            activeCallId = c.id;
+            activeCallRole = 'callee';
+            activeCallPeer = c.caller;
+            showCallUI('incoming', c.caller, 'มีสายเรียกเข้า...');
+            break;
+          }
+        }
+      } catch (e) {}
+    }
+
+    document.getElementById('callPeerBtn').addEventListener('click', () => {
+      if (activeChatPeer) startVoiceCall(activeChatPeer);
+    });
+    document.getElementById('acceptCallBtn').addEventListener('click', acceptIncomingCall);
+    document.getElementById('rejectCallBtn').addEventListener('click', async () => {
+      if (activeCallId) {
+        try {
+          await fetch(`${FIREBASE_DB_URL}/wall/calls/${encodeURIComponent(activeCallId)}.json`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status: 'rejected' })
+          });
+        } catch (e) {}
+      }
+      cleanupCall(false);
+    });
+    document.getElementById('hangupCallBtn').addEventListener('click', async () => {
+      if (activeCallId) {
+        try {
+          await fetch(`${FIREBASE_DB_URL}/wall/calls/${encodeURIComponent(activeCallId)}.json`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status: 'ended' })
+          });
+        } catch (e) {}
+      }
+      cleanupCall(true);
+    });
+    document.getElementById('toggleMuteBtn').addEventListener('click', () => {
+      if (!localStream) return;
+      isMuted = !isMuted;
+      localStream.getAudioTracks().forEach(t => { t.enabled = !isMuted; });
+      document.getElementById('micIconOn').classList.toggle('hidden', isMuted);
+      document.getElementById('micIconOff').classList.toggle('hidden', !isMuted);
+    });
+
+    if (incomingCheckTimer) clearInterval(incomingCheckTimer);
+    incomingCheckTimer = setInterval(checkIncomingCalls, 3000);
 </script>
 </body>
 </html>
